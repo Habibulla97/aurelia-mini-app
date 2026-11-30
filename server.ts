@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type } from '@google/genai';
+import { searchYouTubeVideos } from './api/youtube/search';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -354,6 +355,20 @@ app.get('/api/telegram/pending', (_req, res) => {
 app.post('/api/telegram/clear-pending', (_req, res) => {
   pendingWebhookProducts.length = 0;
   res.json({ ok: true });
+});
+
+app.get('/api/youtube/search', async (req, res) => {
+  try {
+    const q = typeof req.query.q === 'string' ? req.query.q : 'xonaki gullar parvarishi';
+    const videos = await searchYouTubeVideos(q);
+    res.json({ ok: true, query: q, videos });
+  } catch (err) {
+    res.status(500).json({
+      ok: false,
+      error: err instanceof Error ? err.message : 'Qidiruvda xatolik',
+      videos: [],
+    });
+  }
 });
 
 app.get('/api/telegram/check', async (_req, res) => {
