@@ -30,7 +30,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProductImage } from './components/BotanicalArt';
 import { CartCheckoutModal } from './components/CartCheckoutModal';
-import { FireworksGameModal } from './components/FireworksGameModal';
+import { GamesArcadeModal } from './components/GamesArcadeModal';
 import { GeminiChatDrawer } from './components/GeminiChatDrawer';
 import { MediaHubSection } from './components/MediaHubSection';
 import {
@@ -1484,7 +1484,7 @@ export default function App() {
         onToast={showToast}
       />
 
-      <FireworksGameModal open={gameOpen} onClose={() => setGameOpen(false)} />
+      <GamesArcadeModal open={gameOpen} onClose={() => setGameOpen(false)} />
 
       {/* Toast Notification */}
       {toast && (

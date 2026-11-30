@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 interface FireworksGameModalProps {
   open: boolean;
   onClose: () => void;
+  onBack?: () => void;
 }
 
 interface Spark {
@@ -42,7 +43,7 @@ const PALETTE_HUES = [
   55,  // Bright yellow
 ];
 
-export function FireworksGameModal({ open, onClose }: FireworksGameModalProps) {
+export function FireworksGameModal({ open, onClose, onBack }: FireworksGameModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sparksRef = useRef<Spark[]>([]);
   const wavesRef = useRef<Shockwave[]>([]);
@@ -391,12 +392,23 @@ export function FireworksGameModal({ open, onClose }: FireworksGameModalProps) {
 
       {/* Minimal Top Bar for Easy Controls & Instant Exit */}
       <div className="fixed top-3 inset-x-3 sm:top-4 sm:inset-x-5 flex items-center justify-between gap-2 pointer-events-none">
-        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white">
-          <Sparkles className="w-4 h-4 text-sky-300 shrink-0" />
-          <span className="text-xs font-bold tracking-wide">Aurelia · Salyut</span>
-          <span className="text-[11px] text-white/70 tabular-nums pl-1 border-l border-white/20">
-            {burstCount}
-          </span>
+        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold backdrop-blur-md transition"
+            >
+              ← O‘yinlar
+            </button>
+          )}
+          <div className="flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white">
+            <Sparkles className="w-4 h-4 text-sky-300 shrink-0" />
+            <span className="text-xs font-bold tracking-wide">Aurelia · Salyut</span>
+            <span className="text-[11px] text-white/70 tabular-nums pl-1 border-l border-white/20">
+              {burstCount}
+            </span>
+          </div>
         </div>
 
         <div className="pointer-events-auto flex items-center gap-1.5">
