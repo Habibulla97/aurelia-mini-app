@@ -30,7 +30,7 @@ interface TelegramImportModalProps {
   open: boolean;
   onClose: () => void;
   user: User | null;
-  onSignInGoogle: () => Promise<void>;
+  onSignInGoogle: () => Promise<boolean | void>;
   onToast: (msg: string) => void;
 }
 

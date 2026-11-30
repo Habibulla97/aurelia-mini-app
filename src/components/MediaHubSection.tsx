@@ -11,9 +11,9 @@ import {
 } from 'firebase/firestore';
 import {
   CheckCircle2,
+  Cloud,
   ExternalLink,
   Globe,
-  Lock,
   LogOut,
   PlayCircle,
   Plus,
@@ -21,16 +21,16 @@ import {
   X,
   Youtube,
 } from 'lucide-react';
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { LangCode, MediaLinkItem } from '../types';
-import { extractYouTubeVideoId, sanitizeHttpUrl } from '../utils/catalog';
+import { extractYouTubeVideoId, sanitizeHttpUrl, STORAGE_KEYS } from '../utils/catalog';
 
 interface MediaHubSectionProps {
   user: User | null;
   authReady: boolean;
   lang: LangCode;
-  onSignInWithGoogle: () => Promise<void>;
+  onSignInWithGoogle: () => Promise<boolean | void>;
   onSignOut: () => Promise<void>;
   onToast: (msg: string) => void;
 }
@@ -86,6 +86,45 @@ const CURATED_MEDIA: MediaLinkItem[] = [
   },
 ];
 
+function loadLocalLinks(): MediaLinkItem[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.MEDIA_LINKS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item): item is MediaLinkItem => Boolean(item && item.id && item.title && item.url))
+      .map((item) => ({
+        ...item,
+        type: item.type === 'youtube' ? 'youtube' : 'website',
+        curated: false,
+      }));
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalLinks(links: MediaLinkItem[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.MEDIA_LINKS, JSON.stringify(links));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function openExternalUrl(url: string): void {
+  try {
+    const tgOpen = window.Telegram?.WebApp?.openLink;
+    if (typeof tgOpen === 'function') {
+      tgOpen(url);
+      return;
+    }
+  } catch {
+    // fallback below
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
 export function MediaHubSection({
   user,
   authReady,
@@ -93,10 +132,12 @@ export function MediaHubSection({
   onSignOut,
   onToast,
 }: MediaHubSectionProps) {
-  const [userLinks, setUserLinks] = useState<MediaLinkItem[]>([]);
+  const [cloudLinks, setCloudLinks] = useState<MediaLinkItem[]>([]);
+  const [localLinks, setLocalLinks] = useState<MediaLinkItem[]>(() => loadLocalLinks());
   const [activeVideo, setActiveVideo] = useState<MediaLinkItem | null>(null);
   const [activeSite, setActiveSite] = useState<MediaLinkItem | null>(null);
   const [signingIn, setSigningIn] = useState(false);
+  const [authHint, setAuthHint] = useState('');
 
   const [newType, setNewType] = useState<'youtube' | 'website'>('youtube');
   const [newTitle, setNewTitle] = useState('');
@@ -105,11 +146,13 @@ export function MediaHubSection({
   const [savingLink, setSavingLink] = useState(false);
   const [formError, setFormError] = useState('');
 
+  const playerRef = useRef<HTMLDivElement | null>(null);
   const isVerified = Boolean(user && user.emailVerified);
+  const isTelegramMiniApp = Boolean(window.Telegram?.WebApp?.initData);
 
   useEffect(() => {
     if (!authReady || !user || !user.emailVerified) {
-      setUserLinks([]);
+      setCloudLinks([]);
       return;
     }
 
@@ -130,7 +173,7 @@ export function MediaHubSection({
             curated: false,
           };
         });
-        setUserLinks(items);
+        setCloudLinks(items);
       },
       (err) => {
         handleFirestoreError(err, OperationType.LIST, colPath);
@@ -140,10 +183,24 @@ export function MediaHubSection({
     return () => unsub();
   }, [authReady, user]);
 
+  useEffect(() => {
+    if (activeVideo && playerRef.current) {
+      playerRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [activeVideo]);
+
   const handleLogin = async () => {
+    setAuthHint('');
     setSigningIn(true);
     try {
-      await onSignInWithGoogle();
+      const ok = await onSignInWithGoogle();
+      if (ok === false) {
+        setAuthHint(
+          isTelegramMiniApp
+            ? 'Telegram ichida Google kirishi cheklangan bo‘lishi mumkin. Barcha video va saytlar hoziroq ochiq — yoki Google ulash uchun sahifani brauzerda oching.'
+            : 'Google oynasi ochilmadi. Qalqib chiquvchi oynaga ruxsat bering yoki brauzerda ochib ko‘ring.'
+        );
+      }
     } finally {
       setSigningIn(false);
     }
@@ -152,7 +209,6 @@ export function MediaHubSection({
   const handleAddLink = async (e: FormEvent) => {
     e.preventDefault();
     setFormError('');
-    if (!user || !user.emailVerified) return;
 
     const cleanTitle = newTitle.trim().slice(0, 120);
     const safeUrl = sanitizeHttpUrl(newUrl);
@@ -178,31 +234,60 @@ export function MediaHubSection({
 
     setSavingLink(true);
     const linkId = `lnk_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    const docPath = `users/${user.uid}/mediaLinks/${linkId}`;
+
     try {
-      await setDoc(doc(db, 'users', user.uid, 'mediaLinks', linkId), {
-        id: linkId,
-        ownerId: user.uid,
-        type: resolvedType,
-        title: cleanTitle,
-        url: safeUrl,
-        description: cleanDesc,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      if (user && user.emailVerified) {
+        const docPath = `users/${user.uid}/mediaLinks/${linkId}`;
+        try {
+          await setDoc(doc(db, 'users', user.uid, 'mediaLinks', linkId), {
+            id: linkId,
+            ownerId: user.uid,
+            type: resolvedType,
+            title: cleanTitle,
+            url: safeUrl,
+            description: cleanDesc,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        } catch (err) {
+          handleFirestoreError(err, OperationType.CREATE, docPath);
+        }
+      } else {
+        const nextLocal: MediaLinkItem[] = [
+          {
+            id: linkId,
+            type: resolvedType,
+            title: cleanTitle,
+            url: safeUrl,
+            description: cleanDesc,
+            curated: false,
+          },
+          ...localLinks,
+        ];
+        setLocalLinks(nextLocal);
+        saveLocalLinks(nextLocal);
+      }
+
       setNewTitle('');
       setNewUrl('');
       setNewDesc('');
       onToast('Havola saqlandi');
-    } catch (err) {
-      handleFirestoreError(err, OperationType.CREATE, docPath);
     } finally {
       setSavingLink(false);
     }
   };
 
   const handleDeleteLink = async (linkId: string) => {
-    if (!user) return;
+    const isLocal = localLinks.some((l) => l.id === linkId);
+    if (isLocal) {
+      const nextLocal = localLinks.filter((l) => l.id !== linkId);
+      setLocalLinks(nextLocal);
+      saveLocalLinks(nextLocal);
+      onToast('Havola o‘chirildi');
+      return;
+    }
+
+    if (!user || !user.emailVerified) return;
     const docPath = `users/${user.uid}/mediaLinks/${linkId}`;
     try {
       await deleteDoc(doc(db, 'users', user.uid, 'mediaLinks', linkId));
@@ -212,49 +297,17 @@ export function MediaHubSection({
     }
   };
 
-  if (!isVerified) {
-    return (
-      <section className="surface-card border rounded-3xl p-6 sm:p-8 text-center max-w-xl mx-auto my-4">
-        <div className="w-14 h-14 rounded-2xl accent-soft-bg accent-text flex items-center justify-center mx-auto mb-4">
-          <Lock className="w-7 h-7" />
-        </div>
-        <h2 className="text-lg sm:text-xl font-bold text-main mb-2">
-          YouTube va Saytlar bo‘limini ochish
-        </h2>
-        <p className="text-xs sm:text-sm text-sub leading-relaxed max-w-md mx-auto mb-5">
-          Videolarni tomosha qilish, foydali saytlarga kirish va shaxsiy havolalaringizni saqlash
-          uchun elektron pochtangizni Google (Gmail) orqali tasdiqlang.
-        </p>
-
-        <button
-          type="button"
-          onClick={handleLogin}
-          disabled={signingIn || !authReady}
-          className="glow-btn inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-2xl accent-fill text-white text-sm font-bold shadow-md disabled:opacity-60"
-        >
-          <CheckCircle2 className="w-4 h-4" />
-          <span>{signingIn ? 'Tekshirilmoqda...' : 'Google (Gmail) orqali tasdiqlash'}</span>
-        </button>
-
-        <div className="mt-5 pt-4 border-t border-app-soft flex items-center justify-center gap-4 text-[11px] text-muted-app">
-          <span className="flex items-center gap-1">
-            <Youtube className="w-3.5 h-3.5" /> YouTube videolar
-          </span>
-          <span>·</span>
-          <span className="flex items-center gap-1">
-            <Globe className="w-3.5 h-3.5" /> Foydali saytlar
-          </span>
-        </div>
-      </section>
-    );
-  }
+  const mergedUserLinks = [
+    ...cloudLinks,
+    ...localLinks.filter((l) => !cloudLinks.some((c) => c.id === l.id || c.url === l.url)),
+  ];
 
   const allVideos = [
-    ...userLinks.filter((l) => l.type === 'youtube'),
+    ...mergedUserLinks.filter((l) => l.type === 'youtube'),
     ...CURATED_MEDIA.filter((l) => l.type === 'youtube'),
   ];
   const allSites = [
-    ...userLinks.filter((l) => l.type === 'website'),
+    ...mergedUserLinks.filter((l) => l.type === 'website'),
     ...CURATED_MEDIA.filter((l) => l.type === 'website'),
   ];
 
@@ -262,58 +315,116 @@ export function MediaHubSection({
 
   return (
     <div className="space-y-6">
-      {/* Verified Account Strip */}
-      <div className="surface-card border rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl accent-soft-bg accent-text flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-xs font-bold text-main truncate">
-              Email tasdiqlangan · {user?.email}
+      {/* Lightweight Account / Cloud Sync Strip (Non-Blocking) */}
+      <div className="surface-card border rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl accent-soft-bg accent-text flex items-center justify-center shrink-0">
+              {isVerified ? (
+                <CheckCircle2 className="w-5 h-5" />
+              ) : (
+                <Youtube className="w-5 h-5 text-rose-500" />
+              )}
             </div>
-            <div className="text-[11px] text-muted-app">
-              YouTube videolari, foydali saytlar va shaxsiy havolalar ochiq
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-main truncate">
+                {isVerified
+                  ? `Bulut sinxronizatsiyasi yoqilgan · ${user?.email}`
+                  : 'YouTube va Saytlar ochiq · Ro‘yxatdan o‘tish shart emas'}
+              </div>
+              <div className="text-[11px] text-muted-app">
+                {isVerified
+                  ? 'Shaxsiy havolalaringiz barcha qurilmalarda sinxronlanadi'
+                  : 'Videolarni ko‘ring, saytlarga kiring va o‘z havolangizni telefonga saqlang'}
+              </div>
             </div>
           </div>
+
+          {isVerified ? (
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="px-3 py-1.5 rounded-xl surface-muted border text-xs font-semibold text-sub flex items-center gap-1.5 hover:opacity-90"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Chiqish</span>
+            </button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleLogin}
+                disabled={signingIn || !authReady}
+                className="px-3 py-1.5 rounded-xl surface-muted border text-xs font-semibold text-main flex items-center gap-1.5 hover:opacity-90 disabled:opacity-60"
+              >
+                <Cloud className="w-3.5 h-3.5 accent-text" />
+                <span>{signingIn ? 'Ulanmoqda...' : 'Google bilan sinxronlash'}</span>
+              </button>
+            </div>
+          )}
         </div>
-        <button
-          type="button"
-          onClick={onSignOut}
-          className="px-3 py-1.5 rounded-xl surface-muted border text-xs font-semibold text-sub flex items-center gap-1.5 hover:opacity-90"
-        >
-          <LogOut className="w-3.5 h-3.5" />
-          <span>Chiqish</span>
-        </button>
+
+        {authHint && !isVerified && (
+          <div className="rounded-xl surface-muted border px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-sub">
+            <span>{authHint}</span>
+            <button
+              type="button"
+              onClick={() => openExternalUrl(window.location.href)}
+              className="px-2.5 py-1 rounded-lg accent-fill text-white font-bold flex items-center gap-1 shrink-0"
+            >
+              <span>Brauzerda ochish</span>
+              <ExternalLink className="w-3 h-3" />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Inline YouTube Player */}
       {activeVideo && activeVideoId && (
-        <div className="surface-card border rounded-3xl overflow-hidden shadow-lg">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-app-soft">
+        <div
+          ref={playerRef}
+          className="surface-card border rounded-3xl overflow-hidden shadow-lg"
+        >
+          <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-app-soft">
             <div className="flex items-center gap-2 min-w-0">
               <Youtube className="w-4 h-4 text-rose-500 shrink-0" />
               <h3 className="text-xs sm:text-sm font-bold text-main truncate">
                 {activeVideo.title}
               </h3>
             </div>
-            <button
-              type="button"
-              onClick={() => setActiveVideo(null)}
-              className="w-8 h-8 rounded-full surface-muted border text-sub flex items-center justify-center shrink-0"
-              aria-label="Videoni yopish"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => openExternalUrl(activeVideo.url)}
+                className="glow-btn px-2.5 py-1.5 rounded-xl accent-fill text-white text-[11px] font-bold flex items-center gap-1"
+              >
+                <span>YouTube ilovasida</span>
+                <ExternalLink className="w-3 h-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveVideo(null)}
+                className="w-8 h-8 rounded-full surface-muted border text-sub flex items-center justify-center shrink-0"
+                aria-label="Videoni yopish"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
           <div className="aspect-video w-full bg-black">
             <iframe
-              src={`https://www.youtube-nocookie.com/embed/${activeVideoId}?rel=0&autoplay=1`}
+              src={`https://www.youtube-nocookie.com/embed/${activeVideoId}?rel=0&autoplay=1&playsinline=1`}
               title={activeVideo.title}
               className="w-full h-full border-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
             />
+          </div>
+          <div className="px-4 py-2 surface-card-alt border-t border-app-soft text-[11px] text-muted-app flex items-center justify-between gap-2">
+            <span>
+              Telefonda video sekin ochilsa yoki cheklansa, yuqoridagi «YouTube ilovasida»
+              tugmasini bosing.
+            </span>
           </div>
         </div>
       )}
@@ -378,15 +489,15 @@ export function MediaHubSection({
                     <span>Ko‘rish</span>
                   </button>
                   <div className="flex items-center gap-1.5">
-                    <a
-                      href={video.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-1.5 rounded-xl surface-muted border text-sub hover:text-main"
+                    <button
+                      type="button"
+                      onClick={() => openExternalUrl(video.url)}
+                      className="px-2.5 py-1.5 rounded-xl surface-muted border text-sub hover:text-main text-[11px] font-semibold flex items-center gap-1"
                       title="YouTube da ochish"
                     >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
+                      <span>YouTube</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </button>
                     {!video.curated && (
                       <button
                         type="button"
@@ -450,15 +561,14 @@ export function MediaHubSection({
                 >
                   Ilovada ochish
                 </button>
-                <a
-                  href={site.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={() => openExternalUrl(site.url)}
                   className="py-1.5 px-3 rounded-xl surface-muted border text-sub text-[11px] font-semibold flex items-center gap-1"
                 >
                   <span>Saytga o‘tish</span>
                   <ExternalLink className="w-3 h-3" />
-                </a>
+                </button>
               </div>
             </div>
           ))}
@@ -563,15 +673,14 @@ export function MediaHubSection({
                 <p className="text-[11px] text-muted-app truncate">{activeSite.url}</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <a
-                  href={activeSite.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={() => openExternalUrl(activeSite.url)}
                   className="glow-btn px-3 py-1.5 rounded-xl accent-fill text-white text-xs font-bold flex items-center gap-1"
                 >
                   <span>Yangi oynada ochish</span>
                   <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                </button>
                 <button
                   type="button"
                   onClick={() => setActiveSite(null)}
@@ -593,8 +702,8 @@ export function MediaHubSection({
 
             <div className="px-4 py-2 surface-card-alt border-t border-app-soft text-[11px] text-muted-app flex items-center justify-between">
               <span>
-                Ayrim saytlar ichki ramkada ochilishni cheklashi mumkin — yuqoridagi "Yangi oynada
-                ochish" tugmasidan foydalaning.
+                Ayrim saytlar ichki ramkada ochilishni cheklashi mumkin — yuqoridagi «Yangi oynada
+                ochish» tugmasidan foydalaning.
               </span>
             </div>
           </div>

@@ -100,6 +100,7 @@ declare global {
         };
         ready?: () => void;
         expand?: () => void;
+        openLink?: (url: string, options?: { try_instant_view?: boolean }) => void;
         setHeaderColor?: (color: string) => void;
         setBackgroundColor?: (color: string) => void;
       };
@@ -687,18 +688,27 @@ export default function App() {
     return null;
   };
 
-  const handleSignInWithGoogle = async () => {
+  const handleSignInWithGoogle = async (): Promise<boolean> => {
     try {
       const result = await signInWithPopup(auth, googleProvider);
       if (result.user.emailVerified) {
         showToast(`Tasdiqlandi: ${result.user.email}`);
         haptic('success');
+        return true;
       } else {
         showToast('Email tasdiqlanmagan');
+        return false;
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Kirishda xatolik';
-      showToast(msg.includes('popup') ? 'Popup oynasiga ruxsat bering' : 'Google kirish bekor qilindi');
+      if (msg.includes('unauthorized-domain')) {
+        showToast('Domen Firebase ruxsatlarida yo‘q — oddiy brauzerda yoki ruxsatli domenda oching');
+      } else if (msg.includes('popup')) {
+        showToast('Popup oynasi ochilmadi — Telegram ichida cheklangan bo‘lishi mumkin');
+      } else {
+        showToast('Google kirish bekor qilindi');
+      }
+      return false;
     }
   };
 

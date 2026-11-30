@@ -28,6 +28,7 @@ export const STORAGE_KEYS = {
   ACCENT_COLOR: 'aurelia_accent_v3',
   PARTICLES_ENABLED: 'xonaki_gullar_particles_v1',
   LANG: 'xonaki_lang',
+  MEDIA_LINKS: 'aurelia_media_links_v1',
 };
 
 export const ORDER_STATUSES: {

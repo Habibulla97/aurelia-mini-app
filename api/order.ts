@@ -28,24 +28,38 @@ export async function POST(request: Request): Promise<Response> {
       );
     }
 
-    const tgRes = await fetch(
-      `https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendMessage`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: message.slice(0, 4000),
-        }),
-      }
-    );
+    const sendToTelegram = async (targetChatId: string | number) => {
+      const res = await fetch(
+        `https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendMessage`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: targetChatId,
+            text: message.slice(0, 4000),
+          }),
+        }
+      );
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        description?: string;
+        parameters?: { migrate_to_chat_id?: number };
+      } | null;
+      return { ok: res.ok, status: res.status, data };
+    };
 
-    if (!tgRes.ok) {
-      const tgErr = (await tgRes.json().catch(() => null)) as { description?: string } | null;
+    let tgResult = await sendToTelegram(chatId);
+    if (!tgResult.ok && tgResult.data?.parameters?.migrate_to_chat_id) {
+      tgResult = await sendToTelegram(tgResult.data.parameters.migrate_to_chat_id);
+    }
+
+    if (!tgResult.ok) {
       return Response.json(
         {
           ok: false,
-          error: `Telegram guruhga yuborib bo‘lmadi: ${tgErr?.description || tgRes.status}`,
+          error: `Telegram guruhga yuborib bo‘lmadi: ${
+            tgResult.data?.description || tgResult.status
+          }`,
         },
         { status: 502 }
       );

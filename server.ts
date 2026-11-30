@@ -425,22 +425,37 @@ app.post('/api/order', async (req, res) => {
     const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
     const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID?.trim();
     if (botToken && chatId) {
-      const tgRes = await fetch(
-        `https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendMessage`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text: message.slice(0, 4000),
-          }),
-        }
-      );
-      if (!tgRes.ok) {
-        const tgErr = (await tgRes.json().catch(() => null)) as { description?: string } | null;
+      const sendToTelegram = async (targetChatId: string | number) => {
+        const tgRes = await fetch(
+          `https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendMessage`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: targetChatId,
+              text: message.slice(0, 4000),
+            }),
+          }
+        );
+        const data = (await tgRes.json().catch(() => null)) as {
+          ok?: boolean;
+          description?: string;
+          parameters?: { migrate_to_chat_id?: number };
+        } | null;
+        return { ok: tgRes.ok, status: tgRes.status, data };
+      };
+
+      let tgResult = await sendToTelegram(chatId);
+      if (!tgResult.ok && tgResult.data?.parameters?.migrate_to_chat_id) {
+        tgResult = await sendToTelegram(tgResult.data.parameters.migrate_to_chat_id);
+      }
+
+      if (!tgResult.ok) {
         res.status(502).json({
           ok: false,
-          error: `Telegram guruhga yuborib bo‘lmadi: ${tgErr?.description || tgRes.status}`,
+          error: `Telegram guruhga yuborib bo‘lmadi: ${
+            tgResult.data?.description || tgResult.status
+          }`,
         });
         return;
       }
