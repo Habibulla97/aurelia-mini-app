@@ -1,0 +1,3654 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Xonaki gullar — Mini Katalog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              50: '#f2fbf5',
+              100: '#e1f6e8',
+              500: '#16a34a',
+              600: '#15803d',
+              700: '#166534',
+              900: '#14532d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root,
+    :root[data-theme="light"] {
+      --tg-bg: #f4f7f5;
+      --tg-header-bg: rgba(255, 255, 255, 0.94);
+      --tg-card: #ffffff;
+      --tg-card-alt: #f8faf9;
+      --tg-surface-muted: #f1f5f3;
+      --tg-text: #0f172a;
+      --tg-text-secondary: #334155;
+      --tg-muted: #64748b;
+      --tg-border: #dce5df;
+      --tg-border-soft: #e7eeea;
+      --tg-accent: #0d3531;
+      --tg-accent-hover: #134843;
+      --tg-gold: #cfa372;
+      --tg-gold-soft: #f3d8b7;
+      --tg-shadow: 0 2px 10px rgba(13, 53, 49, 0.05);
+      --tg-bar-fade: rgba(244, 247, 245, 0.96);
+    }
+
+    :root[data-theme="dark"] {
+      --tg-bg: #0b1413;
+      --tg-header-bg: rgba(13, 25, 23, 0.94);
+      --tg-card: #12211f;
+      --tg-card-alt: #172a27;
+      --tg-surface-muted: #1b312e;
+      --tg-text: #f1f5f4;
+      --tg-text-secondary: #cbd5d3;
+      --tg-muted: #93a6a2;
+      --tg-border: #243e3a;
+      --tg-border-soft: #1d3431;
+      --tg-accent: #1d6b62;
+      --tg-accent-hover: #258277;
+      --tg-gold: #cfa372;
+      --tg-gold-soft: #e6be92;
+      --tg-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --tg-bar-fade: rgba(11, 20, 19, 0.96);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--tg-bg);
+      color: var(--tg-text);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .app-header {
+      background-color: var(--tg-header-bg);
+      border-bottom-color: var(--tg-border);
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .surface-card {
+      background-color: var(--tg-card);
+      border-color: var(--tg-border);
+      box-shadow: var(--tg-shadow);
+      transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.16s ease;
+    }
+
+    .surface-card-alt {
+      background-color: var(--tg-card-alt);
+      border-color: var(--tg-border-soft);
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .surface-muted {
+      background-color: var(--tg-surface-muted);
+      border-color: var(--tg-border-soft);
+      color: var(--tg-text);
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+    }
+
+    .text-main {
+      color: var(--tg-text);
+    }
+
+    .text-sub {
+      color: var(--tg-text-secondary);
+    }
+
+    .text-muted-app {
+      color: var(--tg-muted);
+    }
+
+    .border-app {
+      border-color: var(--tg-border);
+    }
+
+    .border-app-soft {
+      border-color: var(--tg-border-soft);
+    }
+
+    .accent-fill {
+      background-color: var(--tg-accent);
+      color: #ffffff;
+    }
+
+    .accent-fill:hover {
+      background-color: var(--tg-accent-hover);
+    }
+
+    .accent-text {
+      color: #0d3531;
+    }
+
+    :root[data-theme="dark"] .accent-text {
+      color: #67d3c4;
+    }
+
+    .floating-cart-gradient {
+      background: linear-gradient(to top, var(--tg-bg) 45%, var(--tg-bar-fade) 75%, transparent 100%);
+    }
+
+    .app-input {
+      background-color: var(--tg-surface-muted);
+      color: var(--tg-text);
+      border-color: var(--tg-border);
+    }
+
+    .app-input::placeholder {
+      color: var(--tg-muted);
+    }
+
+    .app-input:focus {
+      background-color: var(--tg-card);
+      border-color: var(--tg-accent);
+      outline: none;
+    }
+
+    .catalog-two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+        opacity: 0.6;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .animate-slide-up {
+      animation: slideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28 selection:bg-emerald-500/20">
+  <!-- Top Sticky Header -->
+  <header id="appHeader" class="app-header sticky top-0 z-30 backdrop-blur-md border-b">
+    <div class="max-w-3xl mx-auto px-3.5 sm:px-4 pt-3 pb-3">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Embedded Botanical Leaf Emblem SVG -->
+          <div class="w-10 h-10 rounded-2xl overflow-hidden shadow-sm shrink-0 border border-[#174641]/25" aria-hidden="true">
+            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <rect width="120" height="120" fill="#0d3531" />
+              <g transform="translate(60,60)" fill="#cfa372">
+                <path d="M0,-14 C6,-24 16,-30 24,-26 C18,-18 11,-12 0,-14 Z" />
+                <path d="M14,0 C24,-6 30,-16 26,-24 C18,-18 12,-11 14,0 Z" />
+                <path d="M14,0 C24,6 30,16 26,24 C18,18 12,11 14,0 Z" />
+                <path d="M0,14 C6,24 16,30 24,26 C18,18 11,12 0,14 Z" />
+                <path d="M0,14 C-6,24 -16,30 -24,26 C-18,18 -11,12 0,14 Z" />
+                <path d="M-14,0 C-24,6 -30,16 -26,24 C-18,18 -12,11 -14,0 Z" />
+                <path d="M-14,0 C-24,-6 -30,-16 -26,-24 C-18,-18 -12,-11 -14,0 Z" />
+                <path d="M0,-14 C-6,-24 -16,-30 -24,-26 C-18,-18 -11,-12 0,-14 Z" />
+                <path d="M0,-30 C8,-42 22,-46 31,-39 C22,-31 12,-27 0,-30 Z" />
+                <path d="M21,-21 C35,-24 46,-17 45,-6 C34,-6 25,-10 21,-21 Z" />
+                <path d="M30,0 C42,8 46,22 39,31 C31,22 27,12 30,0 Z" />
+                <path d="M21,21 C24,35 17,46 6,45 C6,34 10,25 21,21 Z" />
+                <path d="M0,30 C-8,42 -22,46 -31,39 C-22,31 -12,27 0,30 Z" />
+                <path d="M-21,21 C-35,24 -46,17 -45,6 C-34,6 -25,10 -21,21 Z" />
+                <path d="M-30,0 C-42,-8 -46,-22 -39,-31 C-31,-22 -27,-12 -30,0 Z" />
+                <path d="M-21,-21 C-24,-35 -17,-46 -6,-45 C-6,-34 -10,-25 -21,-21 Z" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h1 id="brandTitle" class="text-base sm:text-lg font-bold tracking-tight text-main truncate">Xonaki gullar</h1>
+              <span class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 accent-text shrink-0">
+                Toshkent
+              </span>
+              <span id="adminHeaderPill" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-500 shrink-0">
+                ADMIN
+              </span>
+            </div>
+            <p id="envSubtitle" class="text-[11px] sm:text-xs text-muted-app truncate">
+              Xonaki gullar, tuvaklar va gruntlar • Mini Katalog
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Light / Dark (Kun / Tun) Theme Toggle Button -->
+          <button
+            id="themeToggleBtn"
+            type="button"
+            onclick="toggleTheme()"
+            class="px-2.5 py-2 rounded-xl text-xs font-semibold surface-muted border transition flex items-center gap-1.5 hover:opacity-90"
+            aria-label="Kun va tun rejimini almashtirish"
+            title="Kun / Tun rejimini almashtirish"
+          >
+            <span id="themeToggleIcon">🌙</span>
+            <span id="themeToggleLabel" class="hidden sm:inline">Tun</span>
+          </button>
+
+          <!-- Google Sheets Sync Settings Button (Admin only via ?admin=1 or Admin mode) -->
+          <button
+            id="openSheetModalBtn"
+            type="button"
+            onclick="openSheetModal()"
+            class="hidden px-2.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 accent-text border border-emerald-500/30 transition items-center gap-1"
+            title="Google Sheets jadvalidan yangilash"
+          >
+            <span>📊</span>
+            <span class="hidden sm:inline">Sheets</span>
+          </button>
+
+          <button id="langBtn" type="button" onclick="cycleLang()" class="px-2.5 py-2 rounded-xl text-xs font-semibold surface-muted border transition flex items-center gap-1 hover:opacity-90" aria-label="Til" title="Til">
+            <span>🌐</span><span id="langLbl">UZ</span>
+          </button>
+          <button id="openSupportBtn" type="button" onclick="openSupportModal()" class="px-2.5 py-2 rounded-xl text-xs font-semibold surface-muted border transition flex items-center gap-1 hover:opacity-90" aria-label="Aloqa">
+            <span>💬</span><span class="hidden sm:inline">Aloqa</span>
+          </button>
+
+          <!-- Orders History Button -->
+          <button
+            id="openOrdersHistoryBtn"
+            type="button"
+            onclick="openOrdersModal()"
+            class="px-2.5 py-2 rounded-xl text-xs font-semibold surface-muted border transition flex items-center gap-1 hover:opacity-90"
+            aria-label="Buyurtmalar tarixi"
+          >
+            <span>🧾</span>
+            <span class="hidden sm:inline">Buyurtmalar</span>
+            <span id="ordersCountBadge" class="px-1.5 py-0.5 rounded-full accent-fill text-white text-[10px] font-bold">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Storefront Switcher: O'simliklar (1-varaq) vs Xitoy tovarlari (2-varaq) -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl surface-muted border mb-2.5" role="tablist" aria-label="Katalog bo‘limlari">
+        <button
+          id="tabPlantsBtn"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          onclick="switchStorefront('plants')"
+          class="py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition accent-fill text-white shadow-xs"
+        >
+          <span>🌿</span>
+          <span>O‘simliklar</span>
+        </button>
+        <button
+          id="tabChinaBtn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          onclick="switchStorefront('china')"
+          class="py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition text-sub hover:opacity-90"
+        >
+          <span>🛍️</span>
+          <span>Xitoy tovarlari</span>
+        </button>
+      </div>
+
+      <!-- Search Input -->
+      <div class="relative">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-app text-sm pointer-events-none">🔍</span>
+        <input
+          id="searchInput"
+          type="text"
+          oninput="handleSearchInput(this.value)"
+          placeholder="Monstera, zamiokulkas, tuvak yoki grunt izlash..."
+          class="app-input w-full pl-9 pr-9 py-2 rounded-2xl text-sm border transition"
+        />
+        <button
+          id="clearSearchBtn"
+          type="button"
+          onclick="clearSearch()"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full surface-card-alt border text-muted-app text-xs flex items-center justify-center"
+          aria-label="Qidiruvni tozalash"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-2.5 pb-0.5">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl mx-auto px-3.5 sm:px-4 pt-3.5">
+    <!-- Delivery & Seasonal Care Banner -->
+    <div id="promoBanner" class="mb-3.5 p-3.5 rounded-2xl bg-gradient-to-r from-[#0d3531] via-[#134843] to-[#1b5e56] text-white flex items-center justify-between gap-3 shadow-sm">
+      <div class="space-y-0.5">
+        <p id="promoBannerTitle" class="text-[11px] font-bold uppercase tracking-wider text-[#e2be93]">
+          TOSHKENT BO‘YLAB YETKAZIB BERISH
+        </p>
+        <p id="promoBannerDesc" class="text-xs leading-snug text-white/95">
+          Salqin ob-havoda o‘simliklar maxsus himoya qadog‘ida yuboriladi. Gul + tuvak komplektini qulay tanlang.
+        </p>
+      </div>
+      <span id="promoBannerIcon" class="text-2xl shrink-0">🌿</span>
+    </div>
+
+    <!-- Results Header & Source Indicator -->
+    <div class="flex items-center justify-between gap-2 mb-2.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <p id="resultsCountText" class="text-xs font-medium text-sub truncate">
+          Barcha mahsulotlar
+        </p>
+        <button
+          id="dataSourceBadge"
+          type="button"
+          onclick="handleSourceBadgeClick()"
+          class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full surface-card text-sub border border-app hover:border-[#1d6b62] transition shrink-0"
+        >
+          Google Sheets
+        </button>
+      </div>
+      <button
+        type="button"
+        onclick="resetFilters()"
+        id="resetFiltersBtn"
+        class="hidden text-xs font-semibold accent-text hover:underline shrink-0"
+      >
+        Filterni tiklash
+      </button>
+    </div>
+
+    <!-- Two-Column Product Grid -->
+    <div id="productGrid" class="catalog-two-col-grid">
+      <!-- Rendered dynamically by JS -->
+    </div>
+
+    <div id="catalogStatus" class="hidden text-center py-12 px-4 rounded-3xl surface-card border mt-2 text-xs text-sub"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-12 px-4 rounded-3xl surface-card border mt-2">
+      <div class="text-4xl mb-2">🪴</div>
+      <h2 class="text-sm font-bold text-main mb-1">Mos mahsulot topilmadi</h2>
+      <p class="text-xs text-muted-app mb-4 max-w-xs mx-auto">
+        Boshqa kalit so‘z bilan qidirib ko‘ring yoki barcha kategoriyalarni ko‘rsating.
+      </p>
+      <button
+        type="button"
+        onclick="resetFilters()"
+        class="px-4 py-2 rounded-xl accent-fill text-white text-xs font-semibold transition"
+      >
+        Barchasini ko‘rsatish
+      </button>
+    </div>
+  </main>
+
+  <!-- Floating Cart Bar -->
+  <div id="floatingCartBar" class="floating-cart-gradient fixed bottom-0 inset-x-0 z-30 p-3 pointer-events-none hidden">
+    <div class="max-w-3xl mx-auto pointer-events-auto">
+      <button
+        id="openCartBtn"
+        type="button"
+        onclick="openCartModal()"
+        class="w-full py-3 px-4 rounded-2xl accent-fill active:scale-[0.99] text-white shadow-lg flex items-center justify-between transition"
+      >
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-xl bg-[#cfa372] text-[#0d3531] font-extrabold text-xs flex items-center justify-center" id="cartBadgeCount">
+            0
+          </span>
+          <span class="text-sm font-semibold">Savatni ko‘rish</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="cartBarSubtotal" class="text-sm font-bold text-[#f3d8b7]">0 so‘m</span>
+          <span class="text-white/70 text-sm">→</span>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Google Sheets Sync Modal -->
+  <div id="sheetModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-0 sm:p-4" onclick="handleBackdropClick(event, 'sheetModal')">
+    <div class="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto surface-card border rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 animate-slide-up sm:animate-fade-in">
+      <div class="flex items-center justify-between pb-3 border-b border-app-soft">
+        <div>
+          <h2 class="text-base font-bold text-main">Google Sheets orqali boshqarish</h2>
+          <p class="text-xs text-muted-app">1-varaq (O‘simliklar) va 2-varaq (Xitoy tovarlari) CSV havolalari</p>
+        </div>
+        <button type="button" onclick="closeModal('sheetModal')" class="w-8 h-8 rounded-full surface-muted border text-sub flex items-center justify-center text-sm font-semibold">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3.5 pt-3.5">
+        <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-sub space-y-1.5">
+          <div class="font-bold accent-text">1-qator ustun nomlari (Google Sheets):</div>
+          <code class="block surface-card px-2.5 py-1.5 rounded-xl text-[11px] text-main border border-app-soft overflow-x-auto">
+            id | name | category | price_uzs | size_label | stock_status | image_url | description
+          </code>
+          <p class="text-[11px] text-muted-app leading-relaxed">
+            Har bir varaqni alohida <strong>File → Share → Publish to web → CSV</strong> qilib, tegishli maydonga joylang.
+          </p>
+        </div>
+
+        <div>
+          <label for="sheetUrlInput" class="block text-xs font-semibold text-sub mb-1">
+            1-varaq CSV havolasi (O‘simliklar)
+          </label>
+          <input
+            id="sheetUrlInput"
+            type="url"
+            placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=1611300316&single=true&output=csv"
+            class="app-input w-full px-3.5 py-2.5 rounded-xl border text-xs"
+          />
+        </div>
+
+        <div>
+          <label for="chinaSheetUrlInput" class="block text-xs font-semibold text-sub mb-1">
+            2-varaq CSV havolasi (Xitoy tovarlari • gid=1474691640)
+          </label>
+          <input
+            id="chinaSheetUrlInput"
+            type="url"
+            placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=1474691640&single=true&output=csv"
+            class="app-input w-full px-3.5 py-2.5 rounded-xl border text-xs"
+          />
+        </div>
+
+        <div id="sheetStatusMessage" class="hidden text-xs rounded-xl px-3 py-2"></div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button
+            type="button"
+            onclick="syncAllSheets(true)"
+            class="flex-1 py-2.5 px-4 rounded-xl accent-fill text-white text-xs font-bold transition"
+          >
+            Saqlash va yangilash
+          </button>
+          <button
+            type="button"
+            onclick="clearSheetUrlAndUseSample()"
+            class="py-2.5 px-3.5 rounded-xl surface-muted border text-sub text-xs font-semibold transition"
+          >
+            Standart baza
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-0 sm:p-4" onclick="handleBackdropClick(event, 'detailModal')">
+    <div class="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto surface-card border rounded-t-3xl sm:rounded-3xl shadow-2xl animate-slide-up sm:animate-fade-in">
+      <div id="detailModalContent">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Shopping Cart & Checkout Modal -->
+  <div id="cartModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-0 sm:p-4" onclick="handleBackdropClick(event, 'cartModal')">
+    <div class="w-full sm:max-w-xl max-h-[92vh] overflow-y-auto surface-card border rounded-t-3xl sm:rounded-3xl shadow-2xl animate-slide-up sm:animate-fade-in">
+      <div id="cartModalContent" class="p-4 sm:p-6">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Receipt Modal -->
+  <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-[2px] p-4" onclick="handleBackdropClick(event, 'receiptModal')">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto surface-card border rounded-3xl shadow-2xl p-5 sm:p-6 animate-fade-in">
+      <div id="receiptModalContent">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Past Orders & Management Modal -->
+  <div id="ordersHistoryModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-0 sm:p-4" onclick="handleBackdropClick(event, 'ordersHistoryModal')">
+    <div class="w-full sm:max-w-2xl max-h-[90vh] overflow-y-auto surface-card border rounded-t-3xl sm:rounded-3xl shadow-2xl p-4 sm:p-5 animate-slide-up sm:animate-fade-in">
+      <div id="ordersHistoryModalContent">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Order Modal -->
+  <div id="editOrderModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/65 backdrop-blur-[2px] p-0 sm:p-4" onclick="handleBackdropClick(event, 'editOrderModal')">
+    <div class="w-full sm:max-w-xl max-h-[92vh] overflow-y-auto surface-card border rounded-t-3xl sm:rounded-3xl shadow-2xl p-4 sm:p-5 animate-slide-up sm:animate-fade-in">
+      <div id="editOrderModalContent">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact & Complaint Modal -->
+  <div id="supportModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-0 sm:p-4" onclick="handleBackdropClick(event, 'supportModal')">
+    <div class="w-full sm:max-w-md max-h-[92vh] overflow-y-auto surface-card border rounded-t-3xl sm:rounded-3xl shadow-2xl animate-slide-up sm:animate-fade-in">
+      <div id="supportContent" class="p-4 sm:p-5"></div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="fixed top-4 inset-x-0 z-50 hidden pointer-events-none px-4">
+    <div class="max-w-sm mx-auto accent-fill text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-lg text-center border border-white/15">
+      <span id="toastMessage"></span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. TELEGRAM WEBAPP SDK, THEME (KUN / TUN) & ADMIN MODE
+     * =========================================================================
+     */
+    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRdc5Zt3CaOc8ASX0u4QwWueAUI_ArGuNCRQG4fI-YFyOHuMSOqICTxNm4pOu4SwpQl3d1aiq-sngOW/pub?gid=1611300316&single=true&output=csv';
+    const CHINA_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRdc5Zt3CaOc8ASX0u4QwWueAUI_ArGuNCRQG4fI-YFyOHuMSOqICTxNm4pOu4SwpQl3d1aiq-sngOW/pub?gid=1474691640&single=true&output=csv';
+    const ORDER_WEBHOOK = '/api/order'; // buyurtma va shikoyatlar adminga shu manzil orqali boradi
+    const SHEET_ID = '16x4tXOdqEFbZM0mjH1HUcp8NBSqbQ4d-wyGxSaur31Q';
+    const TAB_GIDS = { plants: '1611300316', china: '1474691640' };
+    // Aloqa ma’lumotlari (bo‘sh qoldirilsa, tugma ko‘rinmaydi): telefon: '+998901234567', telegram: 'username', instagram: 'username'
+    const CONTACT = { phone: '', telegram: '', instagram: '' };
+    const ADMIN_PIN = '7777';
+
+    const ORDER_STATUSES = [
+      { id: 'Yangi', label: 'Yangi', badgeClass: 'bg-sky-500/15 text-sky-600 border-sky-500/30', darkBadgeClass: 'bg-sky-500/20 text-sky-300 border-sky-400/30' },
+      { id: 'Tasdiqlandi', label: 'Tasdiqlandi', badgeClass: 'bg-emerald-500/15 text-emerald-700 border-emerald-500/30', darkBadgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' },
+      { id: 'Yetkazilmoqda', label: 'Yetkazilmoqda', badgeClass: 'bg-amber-500/15 text-amber-700 border-amber-500/30', darkBadgeClass: 'bg-amber-500/20 text-amber-300 border-amber-400/30' },
+      { id: 'Yakunlandi', label: 'Yakunlandi', badgeClass: 'bg-teal-600/15 text-teal-800 border-teal-600/30', darkBadgeClass: 'bg-teal-400/20 text-teal-300 border-teal-400/30' },
+      { id: 'Bekor qilindi', label: 'Bekor qilindi', badgeClass: 'bg-rose-500/15 text-rose-700 border-rose-500/30', darkBadgeClass: 'bg-rose-500/20 text-rose-300 border-rose-400/30' }
+    ];
+
+    let tgApp = null;
+    let isTelegramEnvironment = false;
+
+    function initTelegramSDK() {
+      try {
+        const webApp = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        if (!webApp) return;
+
+        tgApp = webApp;
+        isTelegramEnvironment = Boolean(webApp.initData && webApp.initData.length > 0) || Boolean(webApp.platform && webApp.platform !== 'unknown');
+
+        if (typeof webApp.ready === 'function') {
+          webApp.ready();
+        }
+        if (typeof webApp.expand === 'function') {
+          webApp.expand();
+        }
+
+        applyTelegramThemeColors(webApp);
+        updateHeaderSubtitle();
+      } catch (_) {
+        tgApp = null;
+        isTelegramEnvironment = false;
+      }
+    }
+
+    function updateHeaderSubtitle() {
+      const subtitleEl = document.getElementById('envSubtitle');
+      const titleEl = document.getElementById('brandTitle');
+      if (titleEl) {
+        titleEl.textContent = state.activeTab === 'china' ? 'Xitoy tovarlari' : 'Xonaki gullar';
+      }
+      if (subtitleEl) {
+        if (state.activeTab === 'china') {
+          subtitleEl.textContent = isTelegramEnvironment
+            ? 'Telegram Mini App • Xitoy tovarlari'
+            : 'Saralangan mahsulotlar';
+        } else {
+          subtitleEl.textContent = isTelegramEnvironment
+            ? 'Telegram Mini App • Toshkent bo‘ylab yetkazish'
+            : 'Xonaki gullar, tuvaklar va gruntlar • Mini Katalog';
+        }
+      }
+    }
+
+    function applyTelegramThemeColors(webApp) {
+      try {
+        if (!webApp) return;
+        const theme = getActiveTheme();
+        if (typeof webApp.setHeaderColor === 'function') {
+          webApp.setHeaderColor(theme === 'dark' ? '#0d2523' : '#ffffff');
+        }
+        if (typeof webApp.setBackgroundColor === 'function') {
+          webApp.setBackgroundColor(theme === 'dark' ? '#0b1413' : '#f4f7f5');
+        }
+      } catch (_) {}
+    }
+
+    function detectInitialTheme() {
+      try {
+        const saved = localStorage.getItem('xonaki_gullar_theme_v1');
+        if (saved === 'dark' || saved === 'light') {
+          return saved;
+        }
+      } catch (_) {}
+
+      try {
+        const tgScheme = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.colorScheme;
+        if (tgScheme === 'dark' || tgScheme === 'light') {
+          return tgScheme;
+        }
+      } catch (_) {}
+
+      try {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          return 'dark';
+        }
+      } catch (_) {}
+
+      return 'light';
+    }
+
+    function getActiveTheme() {
+      return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    }
+
+    function applyTheme(theme, playSoundHaptic = false) {
+      const normalized = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', normalized);
+      try {
+        localStorage.setItem('xonaki_gullar_theme_v1', normalized);
+      } catch (_) {}
+
+      const iconEl = document.getElementById('themeToggleIcon');
+      const labelEl = document.getElementById('themeToggleLabel');
+      const btnEl = document.getElementById('themeToggleBtn');
+
+      if (iconEl) iconEl.textContent = normalized === 'dark' ? '☀️' : '🌙';
+      if (labelEl) labelEl.textContent = normalized === 'dark' ? 'Kun' : 'Tun';
+      if (btnEl) {
+        btnEl.title = normalized === 'dark' ? 'Kun (yorug‘) rejimga o‘tish' : 'Tun (qorong‘u) rejimga o‘tish';
+      }
+
+      if (tgApp) {
+        applyTelegramThemeColors(tgApp);
+      }
+      if (playSoundHaptic) {
+        triggerHaptic('light');
+        showToast(normalized === 'dark' ? 'Tun rejimi yoqildi' : 'Kun rejimi yoqildi');
+      }
+    }
+
+    function toggleTheme() {
+      const next = getActiveTheme() === 'dark' ? 'light' : 'dark';
+      applyTheme(next, true);
+    }
+
+    function isUrlAdminParam() {
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        return params.get('admin') === '1';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function isAdminMode() {
+      return Boolean(state && state.adminUnlocked) || isUrlAdminParam();
+    }
+
+    function applyAdminVisibility() {
+      const admin = isAdminMode();
+      const sheetBtn = document.getElementById('openSheetModalBtn');
+      const badge = document.getElementById('dataSourceBadge');
+      const adminPill = document.getElementById('adminHeaderPill');
+
+      if (sheetBtn) {
+        sheetBtn.classList.toggle('hidden', !admin);
+        sheetBtn.classList.toggle('flex', admin);
+      }
+      if (badge) {
+        badge.classList.toggle('hidden', !admin);
+      }
+      if (adminPill) {
+        adminPill.classList.toggle('hidden', !admin);
+      }
+    }
+
+    function triggerHaptic(type = 'light') {
+      try {
+        if (tgApp && tgApp.HapticFeedback) {
+          if (type === 'success' || type === 'warning' || type === 'error') {
+            tgApp.HapticFeedback.notificationOccurred(type);
+          } else {
+            tgApp.HapticFeedback.impactOccurred(type);
+          }
+        }
+      } catch (_) {}
+    }
+
+    /**
+     * =========================================================================
+     * 2. MULTI-TAB STOREFRONT (1-VARAQ: O'SIMLIKLAR / 2-VARAQ: XITOY TOVARLARI)
+     * =========================================================================
+     */
+    const TABS = {
+      plants: {
+        id: 'plants',
+        label: 'O‘simliklar',
+        defaultUrl: SHEET_CSV_URL,
+        cacheKey: 'xonaki_gullar_sheet_cache_v1',
+        urlStorageKey: 'xonaki_gullar_sheet_csv_url_v1',
+        searchPlaceholder: 'Monstera, zamiokulkas, tuvak yoki grunt izlash...',
+        bannerTitle: 'TOSHKENT BO‘YLAB YETKAZIB BERISH',
+        bannerDesc: 'Salqin ob-havoda o‘simliklar maxsus himoya qadog‘ida yuboriladi. Gul + tuvak komplektini qulay tanlang.',
+        bannerIcon: '🌿',
+        defaultCategoryLabel: 'Xonaki gullar'
+      },
+      china: {
+        id: 'china',
+        label: 'Xitoy tovarlari',
+        defaultUrl: CHINA_SHEET_CSV_URL,
+        cacheKey: 'xonaki_gullar_china_sheet_cache_v1',
+        urlStorageKey: 'xonaki_gullar_china_sheet_csv_url_v1',
+        searchPlaceholder: 'Kiyim, krasovka, aksessuar yoki model izlash...',
+        bannerTitle: 'XITOY TOVARLARI',
+        bannerDesc: 'Xitoydan keltirilgan kiyim, poyabzal va aksessuarlar. Savat va buyurtma bir xil tartibda ishlaydi.',
+        bannerIcon: '🛍️',
+        defaultCategoryLabel: 'Xitoy tovarlari'
+      }
+    };
+
+    let CATEGORIES = [{ id: 'all', label: 'Barchasi' }];
+
+    function getTabConfig(tabKey = state.activeTab) {
+      return TABS[tabKey] || TABS.plants;
+    }
+
+    function getActiveProducts(tabKey = state.activeTab) {
+      return tabKey === 'china' ? state.chinaProducts : state.products;
+    }
+
+    function setActiveProducts(tabKey, list) {
+      if (tabKey === 'china') {
+        state.chinaProducts = list;
+      } else {
+        state.products = list;
+      }
+    }
+
+    function findProductById(productId) {
+      return state.products.find(p => p.id === productId)
+        || state.chinaProducts.find(p => p.id === productId)
+        || null;
+    }
+
+    function rebuildCategories() {
+      const currentList = getActiveProducts(state.activeTab);
+      const seen = new Map();
+      currentList.forEach(p => {
+        if (!seen.has(p.category)) seen.set(p.category, p.categoryLabel);
+      });
+      CATEGORIES = [{ id: 'all', label: 'Barchasi' }, ...[...seen].map(([id, label]) => ({ id, label }))];
+      if (!CATEGORIES.some(c => c.id === state.selectedCategory)) {
+        state.selectedCategory = 'all';
+      }
+    }
+
+    function pruneCart() {
+      let changed = false;
+      Object.keys(state.cart).forEach(id => {
+        const p = findProductById(id);
+        if (!p || !p.inStock) {
+          delete state.cart[id];
+          changed = true;
+        }
+      });
+      if (changed) {
+        persistCartState();
+        renderFloatingCartBar();
+      }
+    }
+
+    function getBotanicalIllustrationSVG(variant = 'monstera') {
+      const palettes = {
+        monstera: { bg1: '#e6f2ed', bg2: '#d2e7df', main: '#165b4e', accent: '#c89d6c' },
+        zamiokulkas: { bg1: '#e8f1e6', bg2: '#d5e6d2', main: '#1f613b', accent: '#cfa372' },
+        sansevieriya: { bg1: '#e4eeec', bg2: '#cee0dc', main: '#144943', accent: '#b98d5c' },
+        fikus: { bg1: '#e2efe9', bg2: '#c9e2d7', main: '#0f463c', accent: '#c89d6c' },
+        spatifillum: { bg1: '#e5f2ef', bg2: '#cde5e0', main: '#1c6358', accent: '#d8b48a' },
+        pot: { bg1: '#f3ece3', bg2: '#e7dac9', main: '#7a4b2a', accent: '#165b4e' },
+        soil: { bg1: '#efe8df', bg2: '#dfd2c2', main: '#573c28', accent: '#1f613b' }
+      };
+      const p = palettes[variant] || palettes.monstera;
+
+      return `
+        <svg viewBox="0 0 240 160" preserveAspectRatio="xMidYMid slice" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="grad_${variant}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${p.bg1}" />
+              <stop offset="100%" stop-color="${p.bg2}" />
+            </linearGradient>
+          </defs>
+          <rect width="240" height="160" fill="url(#grad_${variant})" />
+          <circle cx="120" cy="76" r="46" fill="#ffffff" fill-opacity="0.55" />
+          <path d="M94 114 L146 114 L139 144 L101 144 Z" fill="${p.main}" />
+          <rect x="91" y="109" width="58" height="7" rx="3" fill="${p.accent}" />
+          <path d="M120 109 C118 82 104 54 82 44 C86 68 100 88 120 109 Z" fill="${p.main}" />
+          <path d="M120 109 C122 80 136 52 158 42 C154 66 140 87 120 109 Z" fill="${p.main}" fill-opacity="0.88" />
+          <path d="M120 109 C114 74 116 42 120 26 C126 44 128 74 120 109 Z" fill="${p.accent}" />
+          <path d="M106 96 C88 86 72 86 62 94 C76 101 92 102 106 96 Z" fill="${p.main}" fill-opacity="0.78" />
+          <path d="M134 96 C152 86 168 86 178 94 C164 101 148 102 134 96 Z" fill="${p.main}" fill-opacity="0.78" />
+        </svg>
+      `;
+    }
+
+    const DEFAULT_PRODUCTS = [];
+    const DEFAULT_CHINA_PRODUCTS = [];
+
+    const UPSELL_ADDONS = [
+      {
+        id: 'winter-thermal-pack',
+        name: 'Issiq qishki qadoqlash',
+        subtitle: 'Salqin havoda buyurtmani himoyalovchi qo‘shimcha qadoq',
+        price: 25000,
+        emoji: '🧥'
+      },
+      {
+        id: 'universal-soil',
+        name: 'Maxsus grunt (10 L) + o‘g‘it',
+        subtitle: 'Ildiz rivoji va yashil barglar uchun ozuqali tuproq',
+        price: 48000,
+        emoji: '🌱'
+      }
+    ];
+
+    const DELIVERY_OPTIONS = [
+      {
+        id: 'courier_tashkent',
+        label: 'Toshkent kuryer yetkazish',
+        meta: 'Himoya qadog‘ida • kelishilgan vaqtda',
+        fee: 30000
+      },
+      {
+        id: 'pickup',
+        label: 'Olib ketish',
+        meta: 'Toshkent • oldindan kelishuv asosida',
+        fee: 0
+      }
+    ];
+
+    const PAYMENT_METHODS = [
+      { id: 'Click', label: 'Click', badge: 'Tezkor' },
+      { id: 'Payme', label: 'Payme', badge: 'Onlayn' },
+      { id: 'Karta o‘tkazma', label: 'Karta o‘tkazma', badge: 'P2P / Chek' }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. APPLICATION STATE & STORAGE
+     * =========================================================================
+     */
+    const STORAGE_KEYS = {
+      CART: 'xonaki_gullar_cart_v2',
+      ADDONS: 'xonaki_gullar_addons_v2',
+      ORDERS: 'xonaki_gullar_orders_v3',
+      CUSTOMER: 'xonaki_gullar_customer_v2',
+      SHEET_URL: 'xonaki_gullar_sheet_csv_url_v1',
+      CHINA_SHEET_URL: 'xonaki_gullar_china_sheet_csv_url_v1',
+      CACHED_SHEET_PRODUCTS: 'xonaki_gullar_sheet_cache_v1',
+      CACHED_CHINA_PRODUCTS: 'xonaki_gullar_china_sheet_cache_v1',
+      ADMIN_UNLOCKED: 'xonaki_gullar_admin_unlocked_v1',
+      ACTIVE_TAB: 'xonaki_gullar_active_tab_v1'
+    };
+
+    const initialTab = (() => {
+      const savedTab = loadString(STORAGE_KEYS.ACTIVE_TAB, 'plants');
+      return savedTab === 'china' ? 'china' : 'plants';
+    })();
+
+    const state = {
+      activeTab: initialTab,
+      selectedCategory: 'all',
+      searchQuery: '',
+      ordersFilter: 'all',
+      adminUnlocked: loadString(STORAGE_KEYS.ADMIN_UNLOCKED, '') === '1',
+      products: [...DEFAULT_PRODUCTS],
+      chinaProducts: [...DEFAULT_CHINA_PRODUCTS],
+      loadStatus: {
+        plants: 'loading',
+        china: 'loading'
+      },
+      dataSourceLabel: {
+        plants: 'Google Sheets',
+        china: '2-varaq (Sheets)'
+      },
+      sheetCsvUrl: isUrlAdminParam()
+        ? loadString(STORAGE_KEYS.SHEET_URL, SHEET_CSV_URL)
+        : SHEET_CSV_URL,
+      chinaSheetCsvUrl: isUrlAdminParam()
+        ? loadString(STORAGE_KEYS.CHINA_SHEET_URL, CHINA_SHEET_CSV_URL)
+        : CHINA_SHEET_CSV_URL,
+      cart: loadJSON(STORAGE_KEYS.CART, {}),
+      selectedAddons: loadJSON(STORAGE_KEYS.ADDONS, {}),
+      orders: normalizeStoredOrders(loadJSON(STORAGE_KEYS.ORDERS, [])),
+      checkout: {
+        deliveryType: 'courier_tashkent',
+        name: loadJSON(STORAGE_KEYS.CUSTOMER, {}).name || '',
+        phone: loadJSON(STORAGE_KEYS.CUSTOMER, {}).phone || '',
+        address: loadJSON(STORAGE_KEYS.CUSTOMER, {}).address || '',
+        paymentMethod: 'Click'
+      },
+      editingOrderId: null,
+      editDraft: null,
+      lastReceiptOrderId: null
+    };
+
+    function switchStorefront(tabKey) {
+      if (!TABS[tabKey] || state.activeTab === tabKey) return;
+      triggerHaptic('light');
+      state.activeTab = tabKey;
+      state.selectedCategory = 'all';
+      state.searchQuery = '';
+      try {
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_TAB, tabKey);
+      } catch (_) {}
+
+      const searchInput = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.placeholder = getTabConfig(tabKey).searchPlaceholder;
+      }
+      if (clearBtn) clearBtn.classList.add('hidden');
+
+      applyStorefrontUI();
+      updateDataSourceBadge();
+      renderProducts();
+    }
+
+    function applyStorefrontUI() {
+      const cfg = getTabConfig(state.activeTab);
+      const plantsBtn = document.getElementById('tabPlantsBtn');
+      const chinaBtn = document.getElementById('tabChinaBtn');
+      const bannerTitle = document.getElementById('promoBannerTitle');
+      const bannerDesc = document.getElementById('promoBannerDesc');
+      const bannerIcon = document.getElementById('promoBannerIcon');
+
+      if (plantsBtn && chinaBtn) {
+        const isChina = state.activeTab === 'china';
+        plantsBtn.setAttribute('aria-selected', String(!isChina));
+        chinaBtn.setAttribute('aria-selected', String(isChina));
+
+        plantsBtn.className = `py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+          !isChina ? 'accent-fill text-white shadow-xs' : 'text-sub hover:opacity-90'
+        }`;
+        chinaBtn.className = `py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+          isChina ? 'accent-fill text-white shadow-xs' : 'text-sub hover:opacity-90'
+        }`;
+      }
+
+      if (bannerTitle) bannerTitle.textContent = cfg.bannerTitle;
+      if (bannerDesc) bannerDesc.textContent = cfg.bannerDesc;
+      if (bannerIcon) bannerIcon.textContent = cfg.bannerIcon;
+      updateHeaderSubtitle();
+    }
+
+    function normalizeStoredOrders(rawOrders) {
+      if (!Array.isArray(rawOrders)) return [];
+      return rawOrders.map(ord => {
+        const status = ord.status || 'Yangi';
+        const items = Array.isArray(ord.items) ? ord.items : [];
+        const addons = Array.isArray(ord.addons) ? ord.addons : [];
+        const delivery = ord.delivery || { id: 'courier_tashkent', label: 'Toshkent kuryer yetkazish', fee: 30000 };
+        const calcTotal = computeOrderTotal(items, addons, delivery);
+        const grandTotal = typeof ord.grandTotal === 'number' ? ord.grandTotal : calcTotal;
+        const history = Array.isArray(ord.history) && ord.history.length > 0
+          ? ord.history
+          : [{
+              id: 'h_init_' + (ord.orderId || Math.random().toString(36).slice(2, 7)),
+              at: ord.createdAt || formatNowUz(),
+              actor: 'Mijoz',
+              summary: `Buyurtma yaratildi (${status})`,
+              details: [`Boshlang‘ich summa: ${formatUZS(grandTotal)}`, `To‘lov: ${ord.paymentMethod || 'Click'}`]
+            }];
+
+        return {
+          ...ord,
+          status,
+          updatedAt: ord.updatedAt || ord.createdAt || formatNowUz(),
+          items,
+          addons,
+          delivery,
+          grandTotal,
+          history
+        };
+      });
+    }
+
+    function loadString(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        return (val && val.trim()) ? val.trim() : (fallback || '');
+      } catch (_) {
+        return fallback || '';
+      }
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (_) {}
+    }
+
+    function persistOrders() {
+      saveJSON(STORAGE_KEYS.ORDERS, state.orders);
+      updateOrdersCountBadge();
+    }
+
+    function persistCartState() {
+      saveJSON(STORAGE_KEYS.CART, state.cart);
+      saveJSON(STORAGE_KEYS.ADDONS, state.selectedAddons);
+    }
+
+    function persistCustomerDraft() {
+      saveJSON(STORAGE_KEYS.CUSTOMER, {
+        name: state.checkout.name,
+        phone: state.checkout.phone,
+        address: state.checkout.address
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 4. GOOGLE SHEETS CSV PARSER & SYNC (1-VARAQ & 2-VARAQ)
+     * =========================================================================
+     */
+    async function fetchCsvWithFallback(tabKey, primaryUrl) {
+      const gid = TAB_GIDS[tabKey];
+      const base = `https://docs.google.com/spreadsheets/d/${SHEET_ID}`;
+      const urls = [primaryUrl, `${base}/gviz/tq?tqx=out:csv&headers=1&gid=${gid}`, `${base}/export?format=csv&gid=${gid}`].filter(Boolean);
+      let lastErr = 'fetch';
+      for (const u of urls) {
+        try {
+          const res = await fetch(u + (u.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) { lastErr = 'HTTP ' + res.status; continue; }
+          const text = await res.text();
+          if (/^\s*<(!doctype|html)/i.test(text)) { lastErr = 'Jadval ochiq emas (HTML)'; continue; }
+          if (text.trim()) return text;
+        } catch (e) { lastErr = e.message || 'fetch'; }
+      }
+      throw new Error(lastErr);
+    }
+
+    function parseCSVRows(csvText) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      const text = String(csvText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          row.push(field.trim());
+          field = '';
+        } else if (ch === '\n' && !inQuotes) {
+          row.push(field.trim());
+          if (row.some(cell => cell.length > 0)) {
+            rows.push(row);
+          }
+          row = [];
+          field = '';
+        } else {
+          field += ch;
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        if (row.some(cell => cell.length > 0)) {
+          rows.push(row);
+        }
+      }
+      return rows;
+    }
+
+    function normalizeCategoryId(rawCat, fallbackId = 'boshqa') {
+      const slug = String(rawCat || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      return slug || fallbackId;
+    }
+
+    function normalizeImageUrl(u) {
+      if (!u) return '';
+      const trimmed = String(u).trim();
+      const driveMatch = trimmed.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+      if (driveMatch) {
+        return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w800`;
+      }
+      if (/^https?:\/\//i.test(trimmed)) {
+        return trimmed;
+      }
+      return '';
+    }
+
+    function getCategoryLabel(catId, rawLabel, tabKey = 'plants') {
+      if (rawLabel && rawLabel.trim().length > 1) return rawLabel.trim();
+      const found = CATEGORIES.find(c => c.id === catId);
+      if (found && found.id !== 'all') return found.label;
+      return getTabConfig(tabKey).defaultCategoryLabel;
+    }
+
+    function parsePriceNumber(rawPrice) {
+      const clean = String(rawPrice || '').trim().toLowerCase();
+      if (!clean) return 0;
+      const mingMatch = clean.match(/(\d+(?:[.,]\d+)?)\s*(?:ming|k)\b/);
+      if (mingMatch) {
+        const val = parseFloat(mingMatch[1].replace(',', '.'));
+        return Number.isFinite(val) && val > 0 ? Math.round(val * 1000) : 0;
+      }
+      const digits = clean.replace(/[^\d]/g, '');
+      const parsed = parseInt(digits, 10);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    }
+
+    function mapCSVToProducts(csvText, tabKey = 'plants') {
+      const rows = parseCSVRows(csvText);
+      if (rows.length < 2) return [];
+
+      const headers = rows[0].map(h => h.toLowerCase().replace(/[^a-z0-9_]/g, ''));
+      const idxOf = (names, fallbackIdx) => {
+        for (const n of names) {
+          const foundIdx = headers.indexOf(n.toLowerCase().replace(/[^a-z0-9_]/g, ''));
+          if (foundIdx !== -1) return foundIdx;
+        }
+        return fallbackIdx;
+      };
+
+      const iId = idxOf(['id', 'kod', 'code', 'sku'], -1);
+      const iName = idxOf(['nomi', 'name', 'title', 'mahsulot', 'tovar', 'название'], 1);
+      const iCat = idxOf(['kategoriya', 'category', 'tur', 'bolim', 'категория'], 2);
+      const iPrice = idxOf(['price_uzs', 'narxi', 'price', 'narx', 'summa', 'цена'], 3);
+      const iSize = idxOf(['size_label', 'olchami', 'olcham', 'ochami', 'size', 'hajmi', 'размер'], 4);
+      const iStatus = idxOf(['stock_status', 'holati', 'status', 'holat', 'stock', 'qoldiq', 'наличие'], 5);
+      const iImg = idxOf(['image_url', 'rasm', 'image', 'img', 'rasmi', 'url', 'foto', 'фото'], 6);
+      const iDesc = idxOf(['description', 'tavsif', 'desc', 'izoh', 'описание'], 7);
+      const iNr = idxOf(['name_ru'], -1), iNe = idxOf(['name_en'], -1);
+      const iDr = idxOf(['description_ru'], -1), iDe = idxOf(['description_en'], -1);
+      const iCr = idxOf(['category_ru'], -1), iCe = idxOf(['category_en'], -1);
+
+      const mapped = [];
+      for (let r = 1; r < rows.length; r++) {
+        const cols = rows[r];
+        const name = (cols[iName] || cols[0] || '').trim();
+        if (!name) continue;
+
+        const rawId = iId !== -1 ? (cols[iId] || '').trim() : '';
+        const rawCat = (cols[iCat] || '').trim();
+        const catId = normalizeCategoryId(rawCat, tabKey === 'china' ? 'xitoy_tovarlar' : 'xonaki_gullar');
+        const price = parsePriceNumber(cols[iPrice]);
+        if (!price) continue;
+        const size = (cols[iSize] || 'Standart').trim();
+        const imageUrl = normalizeImageUrl((cols[iImg] || '').trim());
+        const stockText = (cols[iStatus] || 'Mavjud').trim();
+        const description = (cols[iDesc] || 'Saralangan mahsulot. Toshkent bo‘ylab yetkazib berish mavjud.').trim();
+        const col = i => (i !== -1 ? (cols[i] || '').trim() : '');
+        const trObj = { ru: { name: col(iNr), description: col(iDr), category: col(iCr) }, en: { name: col(iNe), description: col(iDe), category: col(iCe) } };
+
+        const prefix = tabKey === 'china' ? 'c_' : 'p_';
+        const baseSlug = (rawId || name).toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 40) || 'item';
+        let safeId = prefix + baseSlug;
+        if (mapped.some(m => m.id === safeId)) safeId += '_' + r;
+        const hint = `${rawCat} ${name}`.toLowerCase();
+        const artKey = /grunt|tuproq|soil/.test(hint) ? 'soil'
+          : /tuvak|pot/.test(hint) ? 'pot'
+          : /katta|fikus|ficus/.test(hint) ? 'fikus' : 'monstera';
+
+        mapped.push({
+          id: safeId,
+          storeTab: tabKey,
+          name,
+          category: catId,
+          categoryLabel: getCategoryLabel(catId, rawCat, tabKey),
+          size,
+          price,
+          stockText,
+          imageUrl,
+          artKey,
+          light: 'Yorqin tarqoq yorug‘lik',
+          watering: 'Parvarishga mos',
+          inStock: !/tugagan|yo‘q|yo'q|yoq|sold|нет/i.test(stockText),
+          description,
+          tr: trObj,
+          careTip: tabKey === 'china'
+            ? 'Buyurtma berishdan oldin o‘lcham va modelni tekshirib oling.'
+            : 'O‘simlikni harorat keskin o‘zgarishidan asrang va tuproq namligini nazorat qiling.'
+        });
+      }
+
+      return mapped;
+    }
+
+    async function syncSheetForTab(tabKey = 'plants', showFeedback = false, customUrlOverride = null) {
+      const cfg = getTabConfig(tabKey);
+      const currentList = getActiveProducts(tabKey);
+      if (!currentList.length) {
+        state.loadStatus[tabKey] = 'loading';
+        if (state.activeTab === tabKey) renderProducts();
+      }
+
+      const fallbackUrl = tabKey === 'china'
+        ? (state.chinaSheetCsvUrl || CHINA_SHEET_CSV_URL)
+        : (state.sheetCsvUrl || SHEET_CSV_URL);
+      const urlToUse = (customUrlOverride && customUrlOverride.trim()) ? customUrlOverride.trim() : fallbackUrl;
+
+      if (tabKey === 'china') {
+        state.chinaSheetCsvUrl = urlToUse;
+      } else {
+        state.sheetCsvUrl = urlToUse;
+      }
+
+      if (isAdminMode()) {
+        try {
+          if (urlToUse && urlToUse !== cfg.defaultUrl) {
+            localStorage.setItem(cfg.urlStorageKey, urlToUse);
+          } else {
+            localStorage.removeItem(cfg.urlStorageKey);
+          }
+        } catch (_) {}
+      }
+
+      try {
+        const csvText = await fetchCsvWithFallback(tabKey, urlToUse);
+        const parsedProducts = mapCSVToProducts(csvText, tabKey);
+
+        if (parsedProducts.length === 0) {
+          throw new Error('Jadvalda mahsulot satrlari topilmadi');
+        }
+
+        setActiveProducts(tabKey, parsedProducts);
+        state.dataSourceLabel[tabKey] = tabKey === 'china' ? '2-varaq (Sheets)' : 'Google Sheets';
+        state.loadStatus[tabKey] = 'ok';
+        saveJSON(cfg.cacheKey, parsedProducts);
+
+        if (state.activeTab === tabKey) {
+          updateDataSourceBadge();
+          renderProducts();
+        } else {
+          pruneCart();
+        }
+
+        return { ok: true, count: parsedProducts.length };
+      } catch (err) {
+        const cached = loadJSON(cfg.cacheKey, []);
+        if (cached.length > 0) {
+          setActiveProducts(tabKey, cached);
+          state.dataSourceLabel[tabKey] = tabKey === 'china' ? '2-varaq kesh' : 'Sheets kesh';
+          state.loadStatus[tabKey] = 'ok';
+        } else {
+          setActiveProducts(tabKey, []);
+          state.loadStatus[tabKey] = 'error';
+        }
+
+        if (state.activeTab === tabKey) {
+          updateDataSourceBadge();
+          renderProducts();
+        }
+        return { ok: false, error: err.message };
+      }
+    }
+
+    async function syncFromGoogleSheets(showFeedback = false) {
+      const inputEl = document.getElementById('sheetUrlInput');
+      const customUrl = (isAdminMode() && inputEl && inputEl.value.trim()) ? inputEl.value.trim() : null;
+      return syncSheetForTab('plants', showFeedback, customUrl);
+    }
+
+    async function syncAllSheets(showFeedback = false) {
+      const statusEl = document.getElementById('sheetStatusMessage');
+      const plantsInput = document.getElementById('sheetUrlInput');
+      const chinaInput = document.getElementById('chinaSheetUrlInput');
+
+      const plantsOverride = (isAdminMode() && plantsInput && plantsInput.value.trim()) ? plantsInput.value.trim() : null;
+      const chinaOverride = (isAdminMode() && chinaInput && chinaInput.value.trim()) ? chinaInput.value.trim() : null;
+
+      if (showFeedback && statusEl) {
+        statusEl.className = 'text-xs rounded-xl px-3 py-2 bg-emerald-500/15 accent-text';
+        statusEl.textContent = '1-varaq va 2-varaq Google Sheets jadvalidan yuklanmoqda...';
+        statusEl.classList.remove('hidden');
+      }
+
+      const [resPlants, resChina] = await Promise.all([
+        syncSheetForTab('plants', false, plantsOverride),
+        syncSheetForTab('china', false, chinaOverride)
+      ]);
+
+      const totalCount = (resPlants.count || 0) + (resChina.count || 0);
+      if (showFeedback) {
+        if (resPlants.ok || resChina.ok) {
+          showToast(`1-varaq: ${resPlants.count || 0} ta • 2-varaq: ${resChina.count || 0} ta yuklandi`);
+          if (statusEl) {
+            statusEl.className = 'text-xs rounded-xl px-3 py-2 bg-emerald-500/15 accent-text border border-emerald-500/30';
+            statusEl.textContent = `Yangilandi: O‘simliklar (${resPlants.count || 0} ta), Xitoy tovarlari (${resChina.count || 0} ta). Jami: ${totalCount} ta.`;
+            statusEl.classList.remove('hidden');
+          }
+          setTimeout(() => closeModal('sheetModal'), 650);
+        } else if (statusEl) {
+          statusEl.className = 'text-xs rounded-xl px-3 py-2 bg-amber-500/15 text-amber-500 border border-amber-500/30';
+          statusEl.textContent = `Havolalarni o‘qib bo‘lmadi (${resPlants.error || resChina.error}). Kesh yoki zaxira holat ishlamoqda.`;
+          statusEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    function clearSheetUrlAndUseSample() {
+      const inputEl = document.getElementById('sheetUrlInput');
+      const chinaInputEl = document.getElementById('chinaSheetUrlInput');
+      if (inputEl) inputEl.value = SHEET_CSV_URL;
+      if (chinaInputEl) chinaInputEl.value = CHINA_SHEET_CSV_URL;
+
+      state.sheetCsvUrl = SHEET_CSV_URL;
+      state.chinaSheetCsvUrl = CHINA_SHEET_CSV_URL;
+      try {
+        localStorage.removeItem(STORAGE_KEYS.SHEET_URL);
+        localStorage.removeItem(STORAGE_KEYS.CHINA_SHEET_URL);
+      } catch (_) {}
+
+      state.products = [...DEFAULT_PRODUCTS];
+      state.chinaProducts = [...DEFAULT_CHINA_PRODUCTS];
+      updateDataSourceBadge();
+      renderProducts();
+      showToast('Standart 1-varaq va 2-varaq havolalari tiklandi');
+      state.loadStatus.plants = 'loading';
+      state.loadStatus.china = 'loading';
+      syncAllSheets(false);
+      closeModal('sheetModal');
+    }
+
+    function updateDataSourceBadge() {
+      rebuildCategories();
+      renderCategoryPills();
+      pruneCart();
+      const badge = document.getElementById('dataSourceBadge');
+      if (!badge) return;
+      badge.textContent = state.dataSourceLabel[state.activeTab] || 'Google Sheets';
+    }
+
+    function handleSourceBadgeClick() {
+      if (isAdminMode()) {
+        openSheetModal();
+      }
+    }
+
+    function openSheetModal() {
+      if (!isAdminMode()) return;
+      triggerHaptic('light');
+      const inputEl = document.getElementById('sheetUrlInput');
+      const chinaInputEl = document.getElementById('chinaSheetUrlInput');
+      const statusEl = document.getElementById('sheetStatusMessage');
+      if (inputEl) inputEl.value = state.sheetCsvUrl || SHEET_CSV_URL;
+      if (chinaInputEl) chinaInputEl.value = state.chinaSheetCsvUrl || CHINA_SHEET_CSV_URL;
+      if (statusEl) statusEl.classList.add('hidden');
+      const modal = document.getElementById('sheetModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. FORMATTING & CALCULATIONS (CROSS-TAB CART SUPPORT)
+     * =========================================================================
+     */
+    function formatNowUz() {
+      const now = new Date();
+      return now.toLocaleString('uz-UZ', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function formatUZS(amount) {
+      const num = Number(amount) || 0;
+      return `${num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} so‘m`;
+    }
+
+    function getCartItemsCount() {
+      return Object.entries(state.cart).reduce((sum, [productId, qty]) => {
+        if (!qty || qty <= 0) return sum;
+        const prod = findProductById(productId);
+        return prod ? sum + Number(qty) : sum;
+      }, 0);
+    }
+
+    function getProductsSubtotal() {
+      return Object.entries(state.cart).reduce((sum, [productId, qty]) => {
+        const product = findProductById(productId);
+        if (!product || !qty) return sum;
+        return sum + product.price * qty;
+      }, 0);
+    }
+
+    function getAddonsSubtotal() {
+      if (getCartItemsCount() === 0) return 0;
+      return UPSELL_ADDONS.reduce((sum, addon) => {
+        return state.selectedAddons[addon.id] ? sum + addon.price : sum;
+      }, 0);
+    }
+
+    function getDeliveryFee() {
+      if (getCartItemsCount() === 0) return 0;
+      const option = DELIVERY_OPTIONS.find(d => d.id === state.checkout.deliveryType);
+      return option ? option.fee : 0;
+    }
+
+    function getGrandTotal() {
+      return getProductsSubtotal() + getAddonsSubtotal() + getDeliveryFee();
+    }
+
+    function computeOrderTotal(items = [], addons = [], delivery = null) {
+      const itemsSum = (items || []).reduce((s, item) => s + (Number(item.price) || 0) * (Number(item.qty) || 0), 0);
+      const addonsSum = (addons || []).reduce((s, a) => s + (Number(a.price) || 0), 0);
+      const fee = delivery ? (Number(delivery.fee) || 0) : 0;
+      return itemsSum + addonsSum + fee;
+    }
+
+    function updateOrdersCountBadge() {
+      const ordersBadge = document.getElementById('ordersCountBadge');
+      if (ordersBadge) {
+        ordersBadge.textContent = state.orders.length;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. FILTERING & RENDERING TWO-COLUMN CATALOG
+     * =========================================================================
+     */
+    function getFilteredProducts() {
+      const sourceList = getActiveProducts(state.activeTab);
+      const q = state.searchQuery.trim().toLowerCase();
+      return sourceList.filter(item => {
+        const matchesCategory = state.selectedCategory === 'all' || item.category === state.selectedCategory;
+        if (!matchesCategory) return false;
+        if (!q) return true;
+        const haystack = `${item.name} ${item.categoryLabel} ${item.size} ${item.description}`.toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById('categoryPills');
+      if (!container) return;
+
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = state.selectedCategory === cat.id;
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${cat.id}')"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition shrink-0 ${
+              active
+                ? 'accent-fill text-white shadow-xs'
+                : 'surface-muted border text-sub hover:opacity-90'
+            }"
+          >
+            ${escapeHTML(cat.label)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderProductMedia(item, tall = false) {
+      const heightClass = tall ? 'aspect-square bg-emerald-500/10' : 'aspect-[4/5]';
+      if (item.imageUrl && /^https?:\/\//i.test(item.imageUrl)) {
+        return `
+          <div class="relative ${heightClass} w-full bg-emerald-500/10 overflow-hidden">
+            <img
+              src="${escapeAttr(item.imageUrl)}"
+              alt="${escapeAttr(item.name)}"
+              loading="lazy"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+              class="w-full h-full ${tall ? 'object-contain' : 'object-cover'}"
+            />
+            <div style="display:none;" class="w-full h-full">
+              ${getBotanicalIllustrationSVG(item.artKey || 'monstera')}
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="relative ${heightClass} w-full overflow-hidden">
+          ${getBotanicalIllustrationSVG(item.artKey || 'monstera')}
+        </div>
+      `;
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const emptyState = document.getElementById('emptyState');
+      const countText = document.getElementById('resultsCountText');
+      const resetBtn = document.getElementById('resetFiltersBtn');
+      const statusEl = document.getElementById('catalogStatus');
+      if (!grid || !emptyState) return;
+
+      const activeList = getActiveProducts(state.activeTab);
+      const currentStatus = state.loadStatus[state.activeTab];
+      const tabLabel = getTabConfig(state.activeTab).label;
+
+      if (activeList.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.add('hidden');
+        if (countText) countText.textContent = `${tabLabel} • 0 ta`;
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.innerHTML = currentStatus === 'error'
+            ? `<div class="text-4xl mb-2">📡</div><p class="mb-3">${escapeHTML(tabLabel)} ma’lumotlari yuklanmadi. Internetni tekshirib, qayta urinib ko‘ring.</p><button type="button" onclick="syncSheetForTab('${state.activeTab}', false)" class="px-4 py-2 rounded-xl accent-fill text-white text-xs font-semibold">Qayta yuklash</button>`
+            : `<div class="text-4xl mb-2">🌿</div><p>${escapeHTML(tabLabel)} katalogi yuklanmoqda…</p>`;
+        }
+        return;
+      }
+      if (statusEl) statusEl.classList.add('hidden');
+
+      const filtered = getFilteredProducts();
+      const hasActiveFilter = state.selectedCategory !== 'all' || state.searchQuery.trim().length > 0;
+
+      if (resetBtn) {
+        resetBtn.classList.toggle('hidden', !hasActiveFilter);
+      }
+
+      if (countText) {
+        const activeCatObj = CATEGORIES.find(c => c.id === state.selectedCategory);
+        const catTitle = activeCatObj && activeCatObj.id !== 'all' ? `${tabLabel} • ${activeCatObj.label}` : tabLabel;
+        countText.textContent = `${catTitle} • ${filtered.length} ta`;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(item => {
+        const inCartQty = state.cart[item.id] || 0;
+        const isSoldOut = !item.inStock;
+
+        return `
+          <article class="surface-card rounded-2xl border overflow-hidden flex flex-col justify-between hover:border-[#1d6b62]">
+            <div>
+              <div onclick="openProductDetail('${escapeAttr(item.id)}')" class="relative cursor-pointer select-none">
+                ${renderProductMedia(item, false)}
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold surface-card text-main shadow-2xs">
+                  ${escapeHTML(item.size)}
+                </span>
+                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                  isSoldOut
+                    ? 'bg-rose-500/90 text-white'
+                    : 'bg-[#0d3531]/90 text-white'
+                }">
+                  ${escapeHTML(item.stockText)}
+                </span>
+              </div>
+
+              <div class="p-2.5">
+                <h2
+                  onclick="openProductDetail('${escapeAttr(item.id)}')"
+                  class="text-xs sm:text-sm font-bold text-main leading-snug line-clamp-1 cursor-pointer hover:opacity-80"
+                >
+                  ${escapeHTML(item.name)}
+                </h2>
+                <p class="text-[11px] text-muted-app line-clamp-1 mt-0.5">
+                  ${escapeHTML(item.description)}
+                </p>
+              </div>
+            </div>
+
+            <div class="px-2.5 pb-2.5 pt-1.5 border-t border-app-soft flex items-center justify-between gap-1.5">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold accent-text truncate">
+                  ${formatUZS(item.price)}
+                </div>
+              </div>
+
+              ${
+                inCartQty > 0
+                  ? `
+                    <div class="flex items-center gap-1 bg-emerald-500/15 border border-emerald-500/30 rounded-xl p-0.5 shrink-0">
+                      <button
+                        type="button"
+                        onclick="updateCartQty('${escapeAttr(item.id)}', -1)"
+                        class="w-6 h-6 rounded-lg surface-card text-main font-bold text-xs flex items-center justify-center"
+                        aria-label="Kamaytirish"
+                      >
+                        −
+                      </button>
+                      <span class="px-1 text-[11px] font-bold accent-text">${inCartQty}</span>
+                      <button
+                        type="button"
+                        onclick="updateCartQty('${escapeAttr(item.id)}', 1)"
+                        class="w-6 h-6 rounded-lg accent-fill text-white font-bold text-xs flex items-center justify-center"
+                        aria-label="Ko‘paytirish"
+                      >
+                        +
+                      </button>
+                    </div>
+                  `
+                  : `
+                    <button
+                      type="button"
+                      onclick="addToCart('${escapeAttr(item.id)}')"
+                      class="px-2.5 py-1.5 rounded-xl accent-fill active:scale-95 text-white text-[11px] font-semibold transition shrink-0"
+                    >
+                      ${isSoldOut ? 'Tugagan' : '+ Savat'}
+                    </button>
+                  `
+              }
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderFloatingCartBar() {
+      const bar = document.getElementById('floatingCartBar');
+      const badge = document.getElementById('cartBadgeCount');
+      const subtotalEl = document.getElementById('cartBarSubtotal');
+      updateOrdersCountBadge();
+      if (!bar || !badge || !subtotalEl) return;
+
+      const totalQty = getCartItemsCount();
+      badge.textContent = totalQty;
+      subtotalEl.textContent = formatUZS(getGrandTotal());
+
+      if (totalQty > 0) {
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. INTERACTIONS, DETAIL MODAL, CART & CHECKOUT
+     * =========================================================================
+     */
+    function selectCategory(categoryId) {
+      triggerHaptic('light');
+      state.selectedCategory = categoryId;
+      renderCategoryPills();
+      renderProducts();
+    }
+
+    function handleSearchInput(value) {
+      state.searchQuery = value || '';
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+      }
+      renderProducts();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      handleSearchInput('');
+    }
+
+    function resetFilters() {
+      state.selectedCategory = 'all';
+      state.searchQuery = '';
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      renderCategoryPills();
+      renderProducts();
+    }
+
+    function addToCart(productId, delta = 1) {
+      const product = findProductById(productId);
+      if (!product) return;
+
+      if (delta > 0 && !product.inStock) {
+        showToast('Bu mahsulot hozircha tugagan');
+        return;
+      }
+      const currentQty = state.cart[productId] || 0;
+      const nextQty = Math.max(0, currentQty + delta);
+
+      if (nextQty === 0) {
+        delete state.cart[productId];
+      } else {
+        state.cart[productId] = nextQty;
+      }
+
+      persistCartState();
+      triggerHaptic('medium');
+      renderProducts();
+      renderFloatingCartBar();
+
+      if (delta > 0) {
+        showToast(`${product.name} savatga qo‘shildi`);
+      }
+
+      const cartModal = document.getElementById('cartModal');
+      if (cartModal && !cartModal.classList.contains('hidden')) {
+        renderCartModal();
+      }
+    }
+
+    function updateCartQty(productId, delta) {
+      addToCart(productId, delta);
+    }
+
+    function toggleAddon(addonId) {
+      state.selectedAddons[addonId] = !state.selectedAddons[addonId];
+      persistCartState();
+      triggerHaptic('light');
+      renderCartModal();
+      renderFloatingCartBar();
+    }
+
+    function setDeliveryType(deliveryId) {
+      state.checkout.deliveryType = deliveryId;
+      triggerHaptic('light');
+      renderCartModal();
+      renderFloatingCartBar();
+    }
+
+    function setPaymentMethod(methodId) {
+      state.checkout.paymentMethod = methodId;
+      triggerHaptic('light');
+      renderCartModal();
+    }
+
+    function openProductDetail(productId) {
+      const product = findProductById(productId);
+      const modal = document.getElementById('detailModal');
+      const content = document.getElementById('detailModalContent');
+      if (!product || !modal || !content) return;
+
+      triggerHaptic('light');
+      const qtyInCart = state.cart[product.id] || 0;
+      const matchingPot = state.products.find(p => p.category === 'tuvak_grunt');
+
+      content.innerHTML = `
+        <div class="relative">
+          ${renderProductMedia(product, true)}
+          <button
+            type="button"
+            onclick="closeModal('detailModal')"
+            class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full surface-card text-main font-bold text-xs flex items-center justify-center shadow-sm"
+            aria-label="Yopish"
+          >
+            ✕
+          </button>
+          <span class="absolute bottom-3 left-3.5 px-2.5 py-1 rounded-full surface-card text-main text-[11px] font-semibold">
+            ${escapeHTML(product.categoryLabel)} • ${escapeHTML(product.size)}
+          </span>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-main">${escapeHTML(product.name)}</h2>
+              <p class="text-xs font-semibold accent-text">${escapeHTML(product.stockText)}</p>
+            </div>
+            <div class="text-base font-extrabold accent-text shrink-0">${formatUZS(product.price)}</div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-sub leading-relaxed">
+            ${escapeHTML(product.description)}
+          </p>
+
+          <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-sub">
+            <span class="font-bold text-amber-500">Eslatma:</span> ${escapeHTML(product.careTip)}
+          </div>
+
+          ${
+            matchingPot && matchingPot.id !== product.id && product.storeTab !== 'china'
+              ? `
+                <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[11px] font-bold accent-text">Komplekt taklifi</div>
+                    <div class="text-xs font-semibold text-main truncate">${escapeHTML(matchingPot.name)} (${formatUZS(matchingPot.price)})</div>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="addToCart('${escapeAttr(matchingPot.id)}')"
+                    class="px-3 py-1.5 rounded-xl surface-card border border-emerald-500/35 accent-text text-xs font-bold shrink-0"
+                  >
+                    + Tuvak
+                  </button>
+                </div>
+              `
+              : ''
+          }
+
+          <div class="pt-1">
+            ${
+              qtyInCart > 0
+                ? `
+                  <div class="flex items-center justify-between bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-1.5">
+                    <button
+                      type="button"
+                      onclick="updateCartQty('${escapeAttr(product.id)}', -1); openProductDetail('${escapeAttr(product.id)}');"
+                      class="w-9 h-9 rounded-xl surface-card text-main font-bold text-base"
+                    >
+                      −
+                    </button>
+                    <div class="text-center">
+                      <div class="text-xs font-bold accent-text">Savatda: ${qtyInCart} dona</div>
+                      <div class="text-[11px] text-muted-app">${formatUZS(product.price * qtyInCart)}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onclick="updateCartQty('${escapeAttr(product.id)}', 1); openProductDetail('${escapeAttr(product.id)}');"
+                      class="w-9 h-9 rounded-xl accent-fill text-white font-bold text-base"
+                    >
+                      +
+                    </button>
+                  </div>
+                `
+                : `
+                  <button
+                    type="button"
+                    onclick="addToCart('${escapeAttr(product.id)}'); closeModal('detailModal');"
+                    class="w-full py-3 px-4 rounded-2xl accent-fill text-white text-sm font-bold transition"
+                  >
+                    ${product.inStock ? '+ Savatga qo‘shish • ' + formatUZS(product.price) : 'Hozircha tugagan'}
+                  </button>
+                `
+            }
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openCartModal() {
+      if (getCartItemsCount() === 0) {
+        showToast('Savatingiz bo‘sh');
+        return;
+      }
+      triggerHaptic('light');
+      renderCartModal();
+      const modal = document.getElementById('cartModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function renderCartModal() {
+      const container = document.getElementById('cartModalContent');
+      if (!container) return;
+
+      const entries = Object.entries(state.cart)
+        .map(([id, qty]) => ({ product: findProductById(id), qty }))
+        .filter(entry => entry.product && entry.qty > 0);
+
+      if (entries.length === 0) {
+        closeModal('cartModal');
+        renderFloatingCartBar();
+        return;
+      }
+
+      const productsSubtotal = getProductsSubtotal();
+      const addonsSubtotal = getAddonsSubtotal();
+      const deliveryFee = getDeliveryFee();
+      const grandTotal = getGrandTotal();
+      const isCourier = state.checkout.deliveryType === 'courier_tashkent';
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between pb-3 border-b border-app-soft">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-main">Savat va buyurtma</h2>
+            <p class="text-xs text-muted-app">${getCartItemsCount()} ta mahsulot</p>
+          </div>
+          <button
+            type="button"
+            onclick="closeModal('cartModal')"
+            class="w-8 h-8 rounded-full surface-muted border text-sub font-semibold text-xs flex items-center justify-center"
+            aria-label="Yopish"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="divide-y divide-[var(--tg-border-soft)] my-2">
+          ${entries.map(({ product, qty }) => `
+            <div class="py-2.5 flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <h3 class="text-xs sm:text-sm font-bold text-main truncate">${escapeHTML(product.name)}</h3>
+                <p class="text-[11px] text-muted-app">${escapeHTML(product.categoryLabel)} • ${escapeHTML(product.size)} • ${formatUZS(product.price)}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-1 surface-muted border rounded-xl p-0.5">
+                  <button
+                    type="button"
+                    onclick="updateCartQty('${escapeAttr(product.id)}', -1)"
+                    class="w-6 h-6 rounded-lg surface-card text-main font-bold text-xs flex items-center justify-center"
+                  >
+                    −
+                  </button>
+                  <span class="w-5 text-center text-xs font-bold text-main">${qty}</span>
+                  <button
+                    type="button"
+                    onclick="updateCartQty('${escapeAttr(product.id)}', 1)"
+                    class="w-6 h-6 rounded-lg accent-fill text-white font-bold text-xs flex items-center justify-center"
+                  >
+                    +
+                  </button>
+                </div>
+                <span class="text-xs font-bold text-main min-w-[74px] text-right">${formatUZS(product.price * qty)}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="my-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-muted-app mb-1.5">
+            Qo‘shimcha takliflar
+          </div>
+          <div class="space-y-1.5">
+            ${UPSELL_ADDONS.map(addon => {
+              const checked = Boolean(state.selectedAddons[addon.id]);
+              return `
+                <label class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border cursor-pointer transition ${
+                  checked ? 'bg-emerald-500/15 border-[#1d6b62]' : 'surface-card-alt border-app-soft'
+                }">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <input
+                      type="checkbox"
+                      ${checked ? 'checked' : ''}
+                      onchange="toggleAddon('${escapeAttr(addon.id)}')"
+                      class="w-4 h-4 accent-[#1d6b62] rounded shrink-0"
+                    />
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-main truncate">${addon.emoji} ${escapeHTML(addon.name)}</div>
+                      <div class="text-[10px] text-muted-app truncate">${escapeHTML(addon.subtitle)}</div>
+                    </div>
+                  </div>
+                  <span class="text-xs font-bold accent-text shrink-0">+${formatUZS(addon.price)}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-muted-app mb-1.5">
+            Yetkazib berish
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            ${DELIVERY_OPTIONS.map(opt => {
+              const active = state.checkout.deliveryType === opt.id;
+              return `
+                <button
+                  type="button"
+                  onclick="setDeliveryType('${escapeAttr(opt.id)}')"
+                  class="p-2.5 rounded-xl border text-left transition ${
+                    active ? 'bg-emerald-500/15 border-[#1d6b62]' : 'surface-card border-app'
+                  }"
+                >
+                  <div class="text-xs font-bold text-main">${escapeHTML(opt.label)}</div>
+                  <div class="text-[11px] font-semibold accent-text mt-0.5">
+                    ${opt.fee === 0 ? 'Bepul' : formatUZS(opt.fee)}
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <form id="checkoutForm" onsubmit="submitOrder(event)" class="space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input
+              id="customerNameInput"
+              type="text"
+              required
+              value="${escapeAttr(state.checkout.name)}"
+              oninput="state.checkout.name = this.value; persistCustomerDraft();"
+              placeholder="Ismingiz *"
+              class="app-input w-full px-3 py-2 rounded-xl border text-xs sm:text-sm"
+            />
+            <input
+              id="customerPhoneInput"
+              type="tel"
+              required
+              value="${escapeAttr(state.checkout.phone)}"
+              oninput="state.checkout.phone = this.value; persistCustomerDraft();"
+              placeholder="Telefon (+998 90...) *"
+              class="app-input w-full px-3 py-2 rounded-xl border text-xs sm:text-sm"
+            />
+          </div>
+
+          <input
+            id="customerAddressInput"
+            type="text"
+            ${isCourier ? 'required' : ''}
+            value="${escapeAttr(state.checkout.address)}"
+            oninput="state.checkout.address = this.value; persistCustomerDraft();"
+            placeholder="${isCourier ? 'Toshkent manzili (tuman, ko‘cha, uy) *' : 'Olib ketish vaqti (ixtiyoriy)'}"
+            class="app-input w-full px-3 py-2 rounded-xl border text-xs sm:text-sm"
+          />
+
+          <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+            ${PAYMENT_METHODS.map(pm => {
+              const selected = state.checkout.paymentMethod === pm.id;
+              return `
+                <button
+                  type="button"
+                  onclick="setPaymentMethod('${escapeAttr(pm.id)}')"
+                  class="py-2 px-2 rounded-xl border text-center transition ${
+                    selected ? 'accent-fill text-white border-transparent' : 'surface-card text-sub border-app'
+                  }"
+                >
+                  <div class="text-xs font-bold">${escapeHTML(pm.label)}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="p-3 rounded-2xl surface-card-alt border space-y-1 text-xs">
+            <div class="flex justify-between text-sub">
+              <span>Mahsulotlar</span>
+              <span class="font-semibold text-main">${formatUZS(productsSubtotal)}</span>
+            </div>
+            ${
+              addonsSubtotal > 0
+                ? `
+                  <div class="flex justify-between accent-text">
+                    <span>Qo‘shimchalar</span>
+                    <span class="font-semibold">+${formatUZS(addonsSubtotal)}</span>
+                  </div>
+                `
+                : ''
+            }
+            <div class="flex justify-between text-sub">
+              <span>Yetkazish</span>
+              <span class="font-semibold text-main">${deliveryFee === 0 ? 'Bepul' : formatUZS(deliveryFee)}</span>
+            </div>
+            <div class="pt-1.5 border-t border-app-soft flex justify-between items-center text-sm font-extrabold">
+              <span class="text-main">Jami</span>
+              <span class="accent-text">${formatUZS(grandTotal)}</span>
+            </div>
+          </div>
+
+          <div id="checkoutError" class="hidden text-xs font-medium text-rose-500 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></div>
+
+          <button
+            type="submit"
+            class="w-full py-3 px-4 rounded-2xl accent-fill text-white text-sm font-bold shadow-sm transition"
+          >
+            Buyurtmani rasmiylashtirish • ${formatUZS(grandTotal)}
+          </button>
+        </form>
+      `;
+    }
+
+    function showCheckoutError(msg) {
+      const errorEl = document.getElementById('checkoutError');
+      if (errorEl) {
+        errorEl.textContent = msg;
+        errorEl.classList.remove('hidden');
+      }
+      triggerHaptic('error');
+    }
+
+    async function submitOrder(event) {
+      event.preventDefault();
+      const errorEl = document.getElementById('checkoutError');
+      if (errorEl) {
+        errorEl.classList.add('hidden');
+        errorEl.textContent = '';
+      }
+
+      const name = state.checkout.name.trim();
+      const phone = state.checkout.phone.trim();
+      const address = state.checkout.address.trim();
+      const isCourier = state.checkout.deliveryType === 'courier_tashkent';
+
+      if (name.length < 2) {
+        return showCheckoutError('Iltimos, ismingizni kiriting.');
+      }
+      if (phone.replace(/\D/g, '').length < 9) {
+        return showCheckoutError('Iltimos, to‘g‘ri telefon raqam kiriting.');
+      }
+      if (isCourier && address.length < 4) {
+        return showCheckoutError('Toshkent bo‘ylab yetkazish uchun manzilni kiriting.');
+      }
+
+      const items = Object.entries(state.cart)
+        .map(([id, qty]) => {
+          const p = findProductById(id);
+          return p && qty > 0 ? { id: p.id, name: p.name, size: p.size, price: p.price, qty, storeTab: p.storeTab || 'plants' } : null;
+        })
+        .filter(Boolean);
+
+      if (items.length === 0) {
+        return showCheckoutError('Savat bo‘sh.');
+      }
+
+      const addons = UPSELL_ADDONS.filter(a => Boolean(state.selectedAddons[a.id])).map(a => ({
+        id: a.id,
+        name: a.name,
+        price: a.price
+      }));
+
+      const deliveryOpt = DELIVERY_OPTIONS.find(d => d.id === state.checkout.deliveryType) || DELIVERY_OPTIONS[0];
+      const now = new Date();
+      const createdAtStr = now.toLocaleString('uz-UZ', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      const orderId = `XG-${now.getFullYear().toString().slice(-2)}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const deliveryObj = { id: deliveryOpt.id, label: deliveryOpt.label, fee: getDeliveryFee() };
+      const grandTotal = computeOrderTotal(items, addons, deliveryObj);
+
+      const receipt = {
+        orderId,
+        status: 'Yangi',
+        createdAt: createdAtStr,
+        updatedAt: createdAtStr,
+        customer: { name, phone, address: address || 'Ko‘rsatilmagan' },
+        delivery: deliveryObj,
+        paymentMethod: state.checkout.paymentMethod,
+        items,
+        addons,
+        grandTotal,
+        history: [
+          {
+            id: 'h_' + Date.now() + '_create',
+            at: createdAtStr,
+            actor: 'Mijoz',
+            summary: 'Buyurtma rasmiylashtirildi • Holat: Yangi',
+            details: [
+              `Mahsulotlar: ${items.map(i => `${i.name} ×${i.qty}`).join(', ')}`,
+              `Yetkazish: ${deliveryObj.label} (${deliveryObj.fee === 0 ? 'Bepul' : formatUZS(deliveryObj.fee)})`,
+              `To‘lov: ${state.checkout.paymentMethod}`,
+              `Jami summa: ${formatUZS(grandTotal)}`
+            ]
+          }
+        ]
+      };
+
+      receipt.tg = getTelegramUser();
+      const submitBtn = event.target.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Yuborilmoqda…';
+      }
+
+      const hasRealWebhook = true; // buyurtma har doim adminga yuboriladi; yuborilmasa mijozga xato ko‘rsatiladi
+      if (hasRealWebhook) {
+        const sent = await sendOrderToWebhook(receipt, 'create');
+        if (!sent) {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Buyurtmani rasmiylashtirish • ' + formatUZS(receipt.grandTotal);
+          }
+          return showCheckoutError('Buyurtma yuborilmadi. Internetni tekshirib, qayta urinib ko‘ring.');
+        }
+      }
+
+      state.lastReceiptOrderId = receipt.orderId;
+      state.orders = [receipt, ...state.orders].slice(0, 50);
+      persistOrders();
+
+      state.cart = {};
+      state.selectedAddons = {};
+      persistCartState();
+
+      triggerHaptic('success');
+      closeModal('cartModal');
+      renderProducts();
+      renderFloatingCartBar();
+      openReceiptModal(receipt.orderId);
+    }
+
+    /**
+     * =========================================================================
+     * 8. ORDER MANAGEMENT: STATUS, EDIT, CANCEL, DELETE, ADMIN & HISTORY
+     * =========================================================================
+     */
+    function getStatusMeta(statusId) {
+      return ORDER_STATUSES.find(s => s.id === statusId) || ORDER_STATUSES[0];
+    }
+
+    function renderStatusBadge(statusId) {
+      const meta = getStatusMeta(statusId);
+      const cls = getActiveTheme() === 'dark' ? meta.darkBadgeClass : meta.badgeClass;
+      return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${cls} shrink-0">${escapeHTML(meta.label)}</span>`;
+    }
+
+    function getActorLabel() {
+      return isAdminMode() ? 'Admin' : 'Mijoz';
+    }
+
+    function appendOrderHistory(order, summary, details = [], actor = null) {
+      if (!Array.isArray(order.history)) {
+        order.history = [];
+      }
+      const nowStr = formatNowUz();
+      order.updatedAt = nowStr;
+      order.history.unshift({
+        id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        at: nowStr,
+        actor: actor || getActorLabel(),
+        summary,
+        details: Array.isArray(details) ? details : []
+      });
+    }
+
+    function canUserModifyOrder(order) {
+      if (!order) return false;
+      if (isAdminMode()) return true;
+      return order.status === 'Yangi';
+    }
+
+    function canUserDeleteOrder(order) {
+      if (!order) return false;
+      if (isAdminMode()) return true;
+      return order.status === 'Yangi' || order.status === 'Bekor qilindi';
+    }
+
+    function toggleAdminPinMode() {
+      if (isUrlAdminParam()) {
+        showToast('URL orqali ?admin=1 faol');
+        return;
+      }
+      if (state.adminUnlocked) {
+        state.adminUnlocked = false;
+        try {
+          localStorage.removeItem(STORAGE_KEYS.ADMIN_UNLOCKED);
+        } catch (_) {}
+        applyAdminVisibility();
+        triggerHaptic('light');
+        showToast('Admin rejimi yopildi (Mijoz rejimi)');
+        renderOrdersModal();
+        return;
+      }
+
+      const pinInput = document.getElementById('adminPinInput');
+      const entered = pinInput ? pinInput.value.trim() : '';
+      if (entered === ADMIN_PIN) {
+        state.adminUnlocked = true;
+        try {
+          localStorage.setItem(STORAGE_KEYS.ADMIN_UNLOCKED, '1');
+        } catch (_) {}
+        applyAdminVisibility();
+        triggerHaptic('success');
+        showToast('Admin rejimi faollashtirildi');
+        renderOrdersModal();
+      } else {
+        triggerHaptic('error');
+        showToast(`Noto‘g‘ri PIN kod`);
+      }
+    }
+
+    function setOrdersFilter(filterKey) {
+      state.ordersFilter = filterKey;
+      triggerHaptic('light');
+      renderOrdersModal();
+    }
+
+    function changeOrderStatus(orderId, nextStatus) {
+      const order = state.orders.find(o => o.orderId === orderId);
+      if (!order) return;
+
+      if (!isAdminMode() && nextStatus !== 'Bekor qilindi') {
+        showToast('Holatni o‘zgartirish faqat Admin uchun');
+        return;
+      }
+
+      const prevStatus = order.status;
+      if (prevStatus === nextStatus) return;
+
+      order.status = nextStatus;
+      appendOrderHistory(
+        order,
+        `Holat o‘zgardi: ${prevStatus} → ${nextStatus}`,
+        [`Oldingi holat: ${prevStatus}`, `Yangi holat: ${nextStatus}`]
+      );
+
+      persistOrders();
+      sendOrderToWebhook(order, nextStatus === 'Bekor qilindi' ? 'cancel' : 'update');
+      triggerHaptic(nextStatus === 'Bekor qilindi' ? 'warning' : 'success');
+      showToast(`Buyurtma ${order.orderId} holati: ${nextStatus}`);
+
+      renderOrdersModal();
+      const receiptModal = document.getElementById('receiptModal');
+      if (receiptModal && !receiptModal.classList.contains('hidden')) {
+        openReceiptModal(order.orderId);
+      }
+    }
+
+    function cancelOrderAction(orderId) {
+      const order = state.orders.find(o => o.orderId === orderId);
+      if (!order) return;
+
+      if (!isAdminMode() && order.status !== 'Yangi') {
+        showToast('Faqat "Yangi" holatdagi buyurtmani bekor qilish mumkin');
+        return;
+      }
+
+      const prevStatus = order.status;
+      order.status = 'Bekor qilindi';
+      appendOrderHistory(
+        order,
+        'Buyurtma bekor qilindi • Holat: Bekor qilindi',
+        [`Oldingi holat: ${prevStatus}`, `Yangi holat: Bekor qilindi`, `Summa: ${formatUZS(order.grandTotal)}`]
+      );
+
+      persistOrders();
+      sendOrderToWebhook(order, 'cancel');
+      triggerHaptic('warning');
+      showToast(`${order.orderId} bekor qilindi`);
+
+      renderOrdersModal();
+      const receiptModal = document.getElementById('receiptModal');
+      if (receiptModal && !receiptModal.classList.contains('hidden')) {
+        openReceiptModal(order.orderId);
+      }
+    }
+
+    function deleteOrderAction(orderId) {
+      const idx = state.orders.findIndex(o => o.orderId === orderId);
+      if (idx === -1) return;
+      const target = state.orders[idx];
+
+      if (!canUserDeleteOrder(target)) {
+        showToast('Faol buyurtmani o‘chirish uchun avval bekor qiling yoki Admin rejimiga kiring');
+        return;
+      }
+
+      state.orders.splice(idx, 1);
+      if (state.lastReceiptOrderId === orderId) {
+        state.lastReceiptOrderId = state.orders[0] ? state.orders[0].orderId : null;
+      }
+
+      persistOrders();
+      sendOrderToWebhook(target, 'delete');
+      triggerHaptic('warning');
+      showToast(`${orderId} buyurtmasi o‘chirildi`);
+
+      closeModal('receiptModal');
+      renderOrdersModal();
+    }
+
+    function openEditOrderModal(orderId) {
+      const order = state.orders.find(o => o.orderId === orderId);
+      if (!order) return;
+
+      if (!canUserModifyOrder(order)) {
+        showToast('Faqat "Yangi" holatdagi buyurtmani tahrirlash mumkin');
+        return;
+      }
+
+      triggerHaptic('light');
+      state.editingOrderId = order.orderId;
+      state.editDraft = {
+        orderId: order.orderId,
+        status: order.status,
+        customer: {
+          name: order.customer.name || '',
+          phone: order.customer.phone || '',
+          address: order.customer.address || ''
+        },
+        delivery: {
+          id: order.delivery?.id || 'courier_tashkent',
+          label: order.delivery?.label || 'Toshkent kuryer yetkazish',
+          fee: Number(order.delivery?.fee) || 0
+        },
+        paymentMethod: order.paymentMethod || 'Click',
+        items: (order.items || []).map(i => ({ ...i })),
+        addons: (order.addons || []).map(a => ({ ...a })),
+        note: ''
+      };
+
+      renderEditOrderModal();
+      const modal = document.getElementById('editOrderModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function renderEditOrderModal() {
+      const container = document.getElementById('editOrderModalContent');
+      const draft = state.editDraft;
+      if (!container || !draft) return;
+
+      const total = computeOrderTotal(draft.items, draft.addons, draft.delivery);
+      const isCourier = draft.delivery.id === 'courier_tashkent';
+      const combinedCatalog = [...state.products, ...state.chinaProducts].filter(p => p.inStock);
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between pb-3 border-b border-app-soft">
+          <div>
+            <h2 class="text-base font-bold text-main">Buyurtmani tahrirlash • ${escapeHTML(draft.orderId)}</h2>
+            <p class="text-xs text-muted-app">O‘zgarishlar buyurtma tarixida saqlanadi</p>
+          </div>
+          <button
+            type="button"
+            onclick="closeModal('editOrderModal')"
+            class="w-8 h-8 rounded-full surface-muted border text-sub font-semibold text-xs flex items-center justify-center"
+          >
+            ✕
+          </button>
+        </div>
+
+        <form onsubmit="saveEditedOrder(event)" class="space-y-3.5 pt-3.5">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-muted-app">Buyurtmadagi mahsulotlar</span>
+              <span class="text-[11px] font-semibold accent-text">${draft.items.length} tur</span>
+            </div>
+
+            ${
+              draft.items.length === 0
+                ? `<div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-500">Kamida 1 ta mahsulot bo‘lishi kerak.</div>`
+                : `
+                  <div class="divide-y divide-[var(--tg-border-soft)] rounded-2xl surface-card-alt border px-3">
+                    ${draft.items.map((item, idx) => `
+                      <div class="py-2.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold text-main truncate">${escapeHTML(item.name)}</div>
+                          <div class="text-[11px] text-muted-app">${escapeHTML(item.size || 'Standart')} • ${formatUZS(item.price)}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <div class="flex items-center gap-1 surface-muted border rounded-xl p-0.5">
+                            <button
+                              type="button"
+                              onclick="changeDraftItemQty(${idx}, -1)"
+                              class="w-6 h-6 rounded-lg surface-card text-main font-bold text-xs"
+                            >−</button>
+                            <span class="w-5 text-center text-xs font-bold text-main">${item.qty}</span>
+                            <button
+                              type="button"
+                              onclick="changeDraftItemQty(${idx}, 1)"
+                              class="w-6 h-6 rounded-lg accent-fill text-white font-bold text-xs"
+                            >+</button>
+                          </div>
+                          <button
+                            type="button"
+                            onclick="removeDraftItem(${idx})"
+                            class="w-7 h-7 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold flex items-center justify-center"
+                            title="Olib tashlash"
+                          >✕</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `
+            }
+
+            ${
+              combinedCatalog.length > 0
+                ? `
+                  <div class="mt-2 flex items-center gap-2">
+                    <select id="addCatalogItemSelect" class="app-input flex-1 px-3 py-2 rounded-xl border text-xs">
+                      ${combinedCatalog.map(p => `<option value="${escapeAttr(p.id)}">+ ${escapeHTML(p.name)} (${formatUZS(p.price)})</option>`).join('')}
+                    </select>
+                    <button
+                      type="button"
+                      onclick="addCatalogItemToDraft()"
+                      class="px-3 py-2 rounded-xl accent-fill text-white text-xs font-bold shrink-0"
+                    >
+                      + Qo‘shish
+                    </button>
+                  </div>
+                `
+                : ''
+            }
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-muted-app mb-1">Yetkazish turi</label>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${DELIVERY_OPTIONS.map(opt => {
+                  const active = draft.delivery.id === opt.id;
+                  return `
+                    <button
+                      type="button"
+                      onclick="setDraftDelivery('${escapeAttr(opt.id)}')"
+                      class="p-2 rounded-xl border text-left transition ${
+                        active ? 'bg-emerald-500/15 border-[#1d6b62]' : 'surface-card border-app'
+                      }"
+                    >
+                      <div class="text-[11px] font-bold text-main leading-tight">${escapeHTML(opt.label)}</div>
+                      <div class="text-[10px] font-semibold accent-text mt-0.5">${opt.fee === 0 ? 'Bepul' : formatUZS(opt.fee)}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-muted-app mb-1">To‘lov usuli</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${PAYMENT_METHODS.map(pm => {
+                  const active = draft.paymentMethod === pm.id;
+                  return `
+                    <button
+                      type="button"
+                      onclick="state.editDraft.paymentMethod = '${escapeAttr(pm.id)}'; renderEditOrderModal();"
+                      class="py-2 px-1.5 rounded-xl border text-center text-[11px] font-bold transition ${
+                        active ? 'accent-fill text-white border-transparent' : 'surface-card text-sub border-app'
+                      }"
+                    >
+                      ${escapeHTML(pm.label)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-muted-app mb-1">Manzil / izoh</label>
+              <input
+                type="text"
+                ${isCourier ? 'required' : ''}
+                value="${escapeAttr(draft.customer.address)}"
+                oninput="state.editDraft.customer.address = this.value;"
+                placeholder="Manzilni kiriting..."
+                class="app-input w-full px-3 py-2 rounded-xl border text-xs"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-muted-app mb-1">O‘zgarish sababi (ixtiyoriy)</label>
+              <input
+                type="text"
+                value="${escapeAttr(draft.note)}"
+                oninput="state.editDraft.note = this.value;"
+                placeholder="Masalan: soni o‘zgartirildi"
+                class="app-input w-full px-3 py-2 rounded-xl border text-xs"
+              />
+            </div>
+          </div>
+
+          ${
+            isAdminMode()
+              ? `
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-muted-app mb-1">Admin holati</label>
+                  <select
+                    onchange="state.editDraft.status = this.value;"
+                    class="app-input w-full px-3 py-2 rounded-xl border text-xs font-semibold"
+                  >
+                    ${ORDER_STATUSES.map(st => `<option value="${st.id}" ${draft.status === st.id ? 'selected' : ''}>${st.label}</option>`).join('')}
+                  </select>
+                </div>
+              `
+              : ''
+          }
+
+          <div class="p-3 rounded-2xl surface-card-alt border flex items-center justify-between">
+            <span class="text-xs font-semibold text-sub">Yangi jami summa:</span>
+            <span class="text-sm font-extrabold accent-text">${formatUZS(total)}</span>
+          </div>
+
+          <div id="editOrderError" class="hidden text-xs font-medium text-rose-500 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <button
+              type="button"
+              onclick="closeModal('editOrderModal')"
+              class="py-2.5 px-4 rounded-xl surface-muted border text-sub text-xs font-semibold"
+            >
+              Bekor qilish
+            </button>
+            <button
+              type="submit"
+              class="flex-1 py-2.5 px-4 rounded-xl accent-fill text-white text-xs sm:text-sm font-bold"
+            >
+              O‘zgarishlarni saqlash • ${formatUZS(total)}
+            </button>
+          </div>
+        </form>
+      `;
+    }
+
+    function changeDraftItemQty(idx, delta) {
+      const draft = state.editDraft;
+      if (!draft || !draft.items[idx]) return;
+      const next = draft.items[idx].qty + delta;
+      if (next <= 0) {
+        draft.items.splice(idx, 1);
+      } else {
+        draft.items[idx].qty = next;
+      }
+      renderEditOrderModal();
+    }
+
+    function removeDraftItem(idx) {
+      const draft = state.editDraft;
+      if (!draft || !draft.items[idx]) return;
+      draft.items.splice(idx, 1);
+      renderEditOrderModal();
+    }
+
+    function addCatalogItemToDraft() {
+      const draft = state.editDraft;
+      const sel = document.getElementById('addCatalogItemSelect');
+      if (!draft || !sel) return;
+      const prod = findProductById(sel.value);
+      if (!prod) return;
+
+      const existing = draft.items.find(i => i.id === prod.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        draft.items.push({
+          id: prod.id,
+          name: prod.name,
+          size: prod.size,
+          price: prod.price,
+          qty: 1
+        });
+      }
+      triggerHaptic('light');
+      renderEditOrderModal();
+    }
+
+    function setDraftDelivery(deliveryId) {
+      const draft = state.editDraft;
+      if (!draft) return;
+      const opt = DELIVERY_OPTIONS.find(d => d.id === deliveryId) || DELIVERY_OPTIONS[0];
+      draft.delivery = { id: opt.id, label: opt.label, fee: opt.fee };
+      renderEditOrderModal();
+    }
+
+    function saveEditedOrder(event) {
+      event.preventDefault();
+      const draft = state.editDraft;
+      const errEl = document.getElementById('editOrderError');
+      if (errEl) {
+        errEl.classList.add('hidden');
+        errEl.textContent = '';
+      }
+
+      if (!draft || draft.items.length === 0) {
+        if (errEl) {
+          errEl.textContent = 'Buyurtmada kamida 1 ta mahsulot bo‘lishi kerak.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (draft.delivery.id === 'courier_tashkent' && draft.customer.address.trim().length < 4) {
+        if (errEl) {
+          errEl.textContent = 'Kuryer yetkazish uchun manzilni kiriting.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const order = state.orders.find(o => o.orderId === draft.orderId);
+      if (!order) return;
+
+      const changes = [];
+      const prevTotal = Number(order.grandTotal) || 0;
+      const nextTotal = computeOrderTotal(draft.items, draft.addons, draft.delivery);
+
+      const oldSummaryStr = (order.items || []).map(i => `${i.name} ×${i.qty}`).join(', ');
+      const newSummaryStr = draft.items.map(i => `${i.name} ×${i.qty}`).join(', ');
+      if (oldSummaryStr !== newSummaryStr) {
+        changes.push(`Mahsulotlar: ${oldSummaryStr || '—'} → ${newSummaryStr}`);
+      }
+
+      if ((order.delivery?.label || '') !== draft.delivery.label) {
+        changes.push(`Yetkazish: ${order.delivery?.label || '—'} → ${draft.delivery.label}`);
+      }
+
+      const nextAddr = draft.customer.address.trim() || 'Ko‘rsatilmagan';
+      if ((order.customer?.address || '') !== nextAddr) {
+        changes.push(`Manzil: ${order.customer?.address || '—'} → ${nextAddr}`);
+      }
+
+      if ((order.paymentMethod || '') !== draft.paymentMethod) {
+        changes.push(`To‘lov: ${order.paymentMethod || '—'} → ${draft.paymentMethod}`);
+      }
+
+      if (isAdminMode() && draft.status && order.status !== draft.status) {
+        changes.push(`Holat: ${order.status} → ${draft.status}`);
+        order.status = draft.status;
+      }
+
+      if (prevTotal !== nextTotal) {
+        changes.push(`Jami summa: ${formatUZS(prevTotal)} → ${formatUZS(nextTotal)}`);
+      }
+
+      if (draft.note && draft.note.trim()) {
+        changes.push(`Izoh: ${draft.note.trim()}`);
+      }
+
+      if (changes.length === 0) {
+        changes.push('Ma’lumotlar qayta tekshirildi (o‘zgarishsiz)');
+      }
+
+      order.items = draft.items.map(i => ({ ...i }));
+      order.delivery = { ...draft.delivery };
+      order.customer.address = nextAddr;
+      order.paymentMethod = draft.paymentMethod;
+      order.grandTotal = nextTotal;
+
+      appendOrderHistory(
+        order,
+        `Buyurtma tahrirlandi (${formatUZS(nextTotal)})`,
+        changes
+      );
+
+      persistOrders();
+      sendOrderToWebhook(order, 'update');
+      triggerHaptic('success');
+      showToast(`${order.orderId} yangilandi`);
+
+      state.editDraft = null;
+      state.editingOrderId = null;
+      closeModal('editOrderModal');
+      renderOrdersModal();
+
+      const receiptModal = document.getElementById('receiptModal');
+      if (receiptModal && !receiptModal.classList.contains('hidden')) {
+        openReceiptModal(order.orderId);
+      }
+    }
+
+    function renderOrderHistoryBlock(order, compact = false) {
+      const history = Array.isArray(order.history) ? order.history : [];
+      if (history.length === 0) return '';
+
+      return `
+        <div class="mt-2.5 pt-2.5 border-t border-app-soft">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-muted-app">
+              📜 Zakaz ichidagi o‘zgarishlar tarixi (${history.length})
+            </span>
+            <span class="text-[10px] text-muted-app">Yangilangan: ${escapeHTML(order.updatedAt || order.createdAt)}</span>
+          </div>
+          <div class="space-y-1.5 ${compact ? 'max-h-36 overflow-y-auto pr-0.5' : ''}">
+            ${history.map(h => `
+              <div class="p-2 rounded-xl surface-muted border text-[11px] space-y-0.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-main">${escapeHTML(h.summary)}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md surface-card text-sub shrink-0">
+                    ${escapeHTML(h.actor)} • ${escapeHTML(h.at)}
+                  </span>
+                </div>
+                ${
+                  Array.isArray(h.details) && h.details.length > 0
+                    ? `
+                      <ul class="text-[10px] text-sub pl-3 list-disc space-y-0.5">
+                        ${h.details.map(d => `<li>${escapeHTML(d)}</li>`).join('')}
+                      </ul>
+                    `
+                    : ''
+                }
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildOrderSummaryText(receipt) {
+      const lines = [
+        `🌿 XONAKI GULLAR — BUYURTMA`,
+        `ID: ${receipt.orderId} (${receipt.createdAt})`,
+        `Holat: ${receipt.status || 'Yangi'}`,
+        `Mijoz: ${receipt.customer.name}`,
+        `Tel: ${receipt.customer.phone}`,
+        `Yetkazish: ${receipt.delivery.label}`,
+        `Manzil: ${receipt.customer.address}`,
+        `To‘lov: ${receipt.paymentMethod}`,
+        `--- Mahsulotlar ---`,
+        ...receipt.items.map(i => `• ${i.name} (${i.size || 'Standart'}) x${i.qty} — ${formatUZS(i.price * i.qty)}`)
+      ];
+      if (receipt.addons && receipt.addons.length > 0) {
+        lines.push(`--- Qo‘shimchalar ---`);
+        receipt.addons.forEach(a => lines.push(`• ${a.name} — +${formatUZS(a.price)}`));
+      }
+      lines.push(`Yetkazish: ${receipt.delivery.fee === 0 ? 'Bepul' : formatUZS(receipt.delivery.fee)}`);
+      lines.push(`JAMI: ${formatUZS(receipt.grandTotal)}`);
+      if (receipt.history && receipt.history.length > 0) {
+        lines.push(`--- O‘zgarishlar tarixi ---`);
+        receipt.history.slice(0, 5).forEach(h => {
+          lines.push(`• [${h.at}] (${h.actor}) ${h.summary}`);
+        });
+      }
+      return lines.join('\n');
+    }
+
+    function openReceiptModal(orderOrId) {
+      const orderId = typeof orderOrId === 'string' ? orderOrId : (orderOrId && orderOrId.orderId);
+      const receipt = findOrderById(orderId);
+      const modal = document.getElementById('receiptModal');
+      const content = document.getElementById('receiptModalContent');
+      if (!receipt || !modal || !content) return;
+
+      state.lastReceiptOrderId = receipt.orderId;
+      const editable = canUserModifyOrder(receipt);
+      const deletable = canUserDeleteOrder(receipt);
+      const isCancelled = receipt.status === 'Bekor qilindi';
+
+      content.innerHTML = `
+        <div class="text-center pb-3 border-b border-dashed border-app">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 accent-text text-xl flex items-center justify-center mx-auto mb-2">
+            ${isCancelled ? '🚫' : '✅'}
+          </div>
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <h2 class="text-base font-bold text-main">${escapeHTML(receipt.orderId)}</h2>
+            ${renderStatusBadge(receipt.status)}
+          </div>
+          <p class="text-[11px] text-muted-app mt-0.5">${escapeHTML(receipt.createdAt)}</p>
+        </div>
+
+        <div class="py-3 space-y-1.5 text-xs border-b border-dashed border-app">
+          <div class="flex justify-between"><span class="text-muted-app">Mijoz:</span><span class="font-semibold text-main">${escapeHTML(receipt.customer.name)}</span></div>
+          <div class="flex justify-between"><span class="text-muted-app">Telefon:</span><span class="font-semibold text-main">${escapeHTML(receipt.customer.phone)}</span></div>
+          <div class="flex justify-between"><span class="text-muted-app">Yetkazish:</span><span class="font-semibold text-main">${escapeHTML(receipt.delivery.label)}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-muted-app shrink-0">Manzil:</span><span class="font-semibold text-main text-right">${escapeHTML(receipt.customer.address)}</span></div>
+          <div class="flex justify-between"><span class="text-muted-app">To‘lov:</span><span class="font-bold accent-text">${escapeHTML(receipt.paymentMethod)}</span></div>
+        </div>
+
+        <div class="py-3 space-y-1.5 text-xs border-b border-dashed border-app">
+          ${receipt.items.map(i => `
+            <div class="flex justify-between">
+              <span class="text-sub">${escapeHTML(i.name)} ×${i.qty}</span>
+              <span class="font-semibold text-main">${formatUZS(i.price * i.qty)}</span>
+            </div>
+          `).join('')}
+          ${(receipt.addons || []).map(a => `
+            <div class="flex justify-between accent-text">
+              <span>+ ${escapeHTML(a.name)}</span>
+              <span class="font-semibold">+${formatUZS(a.price)}</span>
+            </div>
+          `).join('')}
+          <div class="flex justify-between text-sub pt-1">
+            <span>Yetkazish</span>
+            <span class="font-semibold">${receipt.delivery.fee === 0 ? 'Bepul' : formatUZS(receipt.delivery.fee)}</span>
+          </div>
+          <div class="flex justify-between text-sm font-extrabold pt-1.5 border-t border-app-soft">
+            <span class="text-main">Jami</span>
+            <span class="accent-text">${formatUZS(receipt.grandTotal)}</span>
+          </div>
+        </div>
+
+        ${renderOrderHistoryBlock(receipt, true)}
+
+        <div class="pt-3.5 space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            ${
+              editable
+                ? `
+                  <button
+                    type="button"
+                    onclick="openEditOrderModal('${escapeAttr(receipt.orderId)}')"
+                    class="py-2 px-3 rounded-xl surface-muted border text-main text-xs font-bold transition"
+                  >
+                    ✏️ Tahrirlash
+                  </button>
+                `
+                : '<div></div>'
+            }
+            ${
+              !isCancelled && (isAdminMode() || receipt.status === 'Yangi')
+                ? `
+                  <button
+                    type="button"
+                    onclick="cancelOrderAction('${escapeAttr(receipt.orderId)}')"
+                    class="py-2 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-500 text-xs font-bold transition"
+                  >
+                    🚫 Bekor qilish
+                  </button>
+                `
+                : ''
+            }
+          </div>
+
+          ${
+            deletable
+              ? `
+                <button
+                  type="button"
+                  onclick="deleteOrderAction('${escapeAttr(receipt.orderId)}')"
+                  class="w-full py-2 px-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-500 text-xs font-bold transition"
+                >
+                  🗑 Buyurtmani o‘chirish
+                </button>
+              `
+              : ''
+          }
+
+          <button
+            type="button"
+            onclick="copyOrderSummary(null, '${escapeAttr(receipt.orderId)}')"
+            class="w-full py-2.5 px-4 rounded-xl surface-muted border text-main text-xs sm:text-sm font-semibold transition"
+          >
+            Buyurtma matnini nusxalash
+          </button>
+          <button
+            type="button"
+            onclick="closeModal('receiptModal')"
+            class="w-full py-1.5 text-xs font-semibold text-muted-app hover:text-main"
+          >
+            Yopish
+          </button>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function getTelegramUser() {
+      const u = tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
+      return u ? { id: u.id, username: u.username || '', name: [u.first_name, u.last_name].filter(Boolean).join(' ') } : null;
+    }
+
+    /* ===== ADMINGA XABAR YUBORISH (buyurtma, shikoyat) ===== */
+    async function postToAdmin(fields) {
+      const u = ORDER_WEBHOOK;
+      if (!u || /PASTE_/.test(u) || !/^(https?:\/\/|\/)/.test(u)) return false;
+      try {
+        if (u.charAt(0) === '/') {
+          const res = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields) });
+          return res.ok;
+        }
+        await fetch(u, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(fields) });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function sendOrderToWebhook(r, actionType = 'create') {
+      const who = r.tg ? (r.tg.username ? '@' + r.tg.username : r.tg.name) : '';
+      return postToAdmin({
+        action: actionType,
+        status: r.status || 'Yangi',
+        order_id: r.orderId,
+        name: r.customer.name,
+        phone: r.customer.phone,
+        address: r.customer.address,
+        delivery: r.delivery.label,
+        payment: r.paymentMethod,
+        items: (r.items || []).map(i => `${i.name} x${i.qty}`).join(', '),
+        total: String(r.grandTotal),
+        tg_user: who,
+        tg_id: r.tg ? String(r.tg.id) : '',
+        message: buildOrderSummaryText(r) + (r.tg ? `\nTelegram: ${who} (id ${r.tg.id})` : '')
+      });
+    }
+
+    /* ===== ALOQA VA SHIKOYAT ===== */
+    function openSupportModal() {
+      const c = document.getElementById('supportContent');
+      if (!c) return;
+      const u = (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user) || {};
+      const nm = (state.checkout && state.checkout.name) || [u.first_name, u.last_name].filter(Boolean).join(' ');
+      const ph = (state.checkout && state.checkout.phone) || '';
+      const links = [];
+      const btn = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl surface-muted border text-xs font-bold text-main';
+      if (CONTACT.phone) links.push(`<a href="tel:${escapeAttr(CONTACT.phone)}" class="${btn}">📞 <span>Qo‘ng‘iroq qilish</span> <span class="text-muted-app">${escapeHTML(CONTACT.phone)}</span></a>`);
+      if (CONTACT.telegram) links.push(`<a href="https://t.me/${escapeAttr(CONTACT.telegram.replace('@', ''))}" target="_blank" rel="noopener" class="${btn}">✈️ <span>Telegram orqali yozish</span></a>`);
+      if (CONTACT.instagram) links.push(`<a href="https://instagram.com/${escapeAttr(CONTACT.instagram.replace('@', ''))}" target="_blank" rel="noopener" class="${btn}">📷 <span>Instagram</span></a>`);
+      c.innerHTML = `
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div><h2 class="text-base font-bold text-main">Aloqa va shikoyat</h2><p class="text-xs text-muted-app">Biz bilan bog‘laning</p></div>
+          <button type="button" onclick="closeModal('supportModal')" class="w-8 h-8 rounded-full surface-muted border text-sub text-xs" aria-label="Yopish">✕</button>
+        </div>
+        <div class="space-y-2 mb-4">${links.length ? links.join('') : '<p class="text-xs text-muted-app">Aloqa ma’lumotlari tez orada qo‘shiladi. Shikoyat yoki savolingizni pastdagi forma orqali yuboring.</p>'}</div>
+        <form id="supportForm" onsubmit="submitSupport(event)" class="space-y-2.5" novalidate>
+          <p class="text-xs font-bold text-main">Shikoyat yoki taklif yuborish</p>
+          <select id="supType" class="app-input w-full px-3 py-2 rounded-xl border text-xs sm:text-sm">
+            <option value="Shikoyat">Shikoyat</option><option value="Taklif">Taklif</option><option value="Savol">Savol</option>
+          </select>
+          <input id="supName" type="text" value="${escapeAttr(nm)}" placeholder="Ismingiz *" class="app-input w-full px-3 py-2 rounded-xl border text-xs sm:text-sm" />
+          <input id="supPhone" type="tel" value="${escapeAttr(ph)}" placeholder="Telefon (+998 90...) *" class="app-input w-full px-3 py-2 rounded-xl border text-xs sm:text-sm" />
+          <textarea id="supMsg" rows="4" placeholder="Xabaringiz *" class="app-input w-full px-3 py-2 rounded-xl border text-xs sm:text-sm"></textarea>
+          <p id="supErr" class="hidden text-xs text-rose-500 font-semibold"></p>
+          <button type="submit" id="supBtn" class="w-full py-3 rounded-2xl accent-fill text-white text-sm font-bold">Yuborish</button>
+        </form>`;
+      const m = document.getElementById('supportModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    async function submitSupport(e) {
+      e.preventDefault();
+      const g = id => (document.getElementById(id).value || '').trim();
+      const type = g('supType'), name = g('supName'), phone = g('supPhone'), msg = g('supMsg');
+      const err = document.getElementById('supErr');
+      const fail = t => { err.textContent = t; err.classList.remove('hidden'); };
+      err.classList.add('hidden');
+      if (name.length < 2) return fail('Iltimos, ismingizni kiriting.');
+      if (phone.replace(/\D/g, '').length < 9) return fail('Iltimos, to‘g‘ri telefon raqam kiriting.');
+      if (msg.length < 5) return fail('Iltimos, xabaringizni yozing.');
+      const tg = getTelegramUser();
+      const who = tg ? (tg.username ? '@' + tg.username : tg.name) : '';
+      const btn = document.getElementById('supBtn');
+      btn.disabled = true; btn.textContent = 'Yuborilmoqda…';
+      const ok = await postToAdmin({
+        action: 'complaint', status: type, order_id: '', name, phone, address: '', delivery: '', payment: '', items: '', total: '0',
+        tg_user: who, tg_id: tg ? String(tg.id) : '',
+        message: `📩 ${type.toUpperCase()}\n\nIsm: ${name}\nTelefon: ${phone}\nTil: ${LANG.toUpperCase()}${tg ? `\nTelegram: ${who} (id ${tg.id})` : ''}\n\n${msg}`
+      });
+      if (!ok) { btn.disabled = false; btn.textContent = 'Yuborish'; return fail('Xabar yuborilmadi. Qayta urinib ko‘ring.'); }
+      closeModal('supportModal');
+      showToast('Xabaringiz yuborildi. Rahmat!');
+    }
+
+    /* ===== TILLAR: UZ / RU / EN ===== */
+    const I18N_T = `
+Xonaki gullar, tuvaklar va gruntlar • Mini Katalog|Комнатные цветы, горшки и грунт • Мини-каталог|Houseplants, pots & soil • Mini catalog
+Telegram Mini App • Toshkent bo‘ylab yetkazish|Telegram Mini App • Доставка по Ташкенту|Telegram Mini App • Delivery across Tashkent
+Telegram Mini App • Xitoy tovarlari|Telegram Mini App • Товары из Китая|Telegram Mini App • China goods
+Saralangan mahsulotlar|Отобранные товары|Selected products
+Toshkent|Ташкент|Tashkent
+Tun|Ночь|Night
+Kun|День|Day
+Til|Язык|Language
+Buyurtmalar|Заказы|Orders
+Aloqa|Связь|Contact
+O‘simliklar|Растения|Plants
+Xitoy tovarlari|Товары из Китая|China goods
+Barchasi|Все|All
+Faol|Активные|Active
+Bekor qilingan|Отменённые|Cancelled
+Xonaki gullar|Комнатные цветы|Houseplants
+Katta o‘simliklar|Крупные растения|Large plants
+Barcha mahsulotlar|Все товары|All products
+TOSHKENT BO‘YLAB YETKAZIB BERISH|ДОСТАВКА ПО ТАШКЕНТУ|DELIVERY ACROSS TASHKENT
+Salqin ob-havoda o‘simliklar maxsus himoya qadog‘ida yuboriladi. Gul + tuvak komplektini qulay tanlang.|В холодную погоду растения отправляются в защитной упаковке. Выбирайте цветок + горшок комплектом.|In cold weather plants ship in protective packaging. Choose a plant + pot bundle.
+XITOY TOVARLARI|ТОВАРЫ ИЗ КИТАЯ|CHINA GOODS
+Xitoydan keltirilgan kiyim, poyabzal va aksessuarlar. Savat va buyurtma bir xil tartibda ishlaydi.|Одежда, обувь и аксессуары из Китая. Корзина и заказ работают так же.|Clothing, shoes and accessories from China. Cart and checkout work the same way.
+Monstera, zamiokulkas, tuvak yoki grunt izlash...|Монстера, замиокулькас, горшок или грунт...|Monstera, ZZ plant, pot or soil...
+Kiyim, krasovka, aksessuar yoki model izlash...|Одежда, кроссовки, аксессуары или модель...|Clothes, sneakers, accessories or model...
+Filterni tiklash|Сбросить фильтр|Reset filter
+Mos mahsulot topilmadi|Ничего не найдено|No products found
+Boshqa kalit so‘z bilan qidirib ko‘ring yoki barcha kategoriyalarni ko‘rsating.|Попробуйте другое слово или покажите все категории.|Try another keyword or show all categories.
+Barchasini ko‘rsatish|Показать все|Show all
+Qayta yuklash|Обновить|Reload
+Savatni ko‘rish|Открыть корзину|View cart
+Mavjud|В наличии|In stock
+Tugagan|Нет в наличии|Sold out
++ Savat|+ В корзину|+ Add
++ Qo‘shish|+ Добавить|+ Add
+Eslatma:|Примечание:|Note:
+Komplekt taklifi|Комплект|Bundle offer
++ Tuvak|+ Горшок|+ Pot
+Hozircha tugagan|Временно нет|Out of stock
+Buyurtma berishdan oldin o‘lcham va modelni tekshirib oling.|Перед заказом проверьте размер и модель.|Check the size and model before ordering.
+O‘simlikni harorat keskin o‘zgarishidan asrang va tuproq namligini nazorat qiling.|Берегите растение от резких перепадов температуры и следите за влажностью почвы.|Protect the plant from sudden temperature changes and keep the soil moist.
+Saralangan mahsulot. Toshkent bo‘ylab yetkazib berish mavjud.|Отборный товар. Доставка по Ташкенту.|Selected product. Delivery across Tashkent available.
+Standart|Стандарт|Standard
+Savat va buyurtma|Корзина и заказ|Cart & order
+Qo‘shimcha takliflar|Дополнительно|Extras
+Issiq qishki qadoqlash|Тёплая зимняя упаковка|Warm winter packaging
+Salqin havoda buyurtmani himoyalovchi qo‘shimcha qadoq|Дополнительная упаковка для защиты заказа на холоде|Extra packaging that protects your order in the cold
+Maxsus grunt (10 L) + o‘g‘it|Специальный грунт (10 л) + удобрение|Special soil (10 L) + fertilizer
+Ildiz rivoji va yashil barglar uchun ozuqali tuproq|Питательный грунт для роста корней и зелёной листвы|Nutrient-rich soil for root growth and lush leaves
+Yetkazib berish|Доставка|Delivery
+Toshkent kuryer yetkazish|Курьер по Ташкенту|Courier in Tashkent
+Himoya qadog‘ida • kelishilgan vaqtda|В защитной упаковке • в согласованное время|Protective packaging • at an agreed time
+Olib ketish|Самовывоз|Pickup
+Toshkent • oldindan kelishuv asosida|Ташкент • по предварительной договорённости|Tashkent • by prior arrangement
+Ismingiz *|Ваше имя *|Your name *
+Telefon (+998 90...) *|Телефон (+998 90...) *|Phone (+998 90...) *
+Toshkent manzili (tuman, ko‘cha, uy) *|Адрес в Ташкенте (район, улица, дом) *|Tashkent address (district, street, house) *
+Olib ketish vaqti (ixtiyoriy)|Время самовывоза (необязательно)|Pickup time (optional)
+Manzilni kiriting...|Введите адрес...|Enter address...
+To‘lov usuli|Способ оплаты|Payment method
+Tezkor|Быстро|Fast
+Onlayn|Онлайн|Online
+Karta o‘tkazma|Перевод на карту|Card transfer
+P2P / Chek|P2P / чек|P2P / receipt
+Mahsulotlar|Товары|Products
+Qo‘shimchalar|Дополнения|Extras
+Yetkazish|Доставка|Delivery
+Jami|Итого|Total
+Yuborilmoqda…|Отправка…|Sending…
+Bu mahsulot hozircha tugagan|Этого товара пока нет в наличии|This product is currently sold out
+Buyurtma yuborilmadi. Internetni tekshirib, qayta urinib ko‘ring.|Заказ не отправлен. Проверьте интернет и попробуйте снова.|Order not sent. Check your connection and try again.
+Iltimos, ismingizni kiriting.|Пожалуйста, введите имя.|Please enter your name.
+Iltimos, to‘g‘ri telefon raqam kiriting.|Пожалуйста, введите правильный номер телефона.|Please enter a valid phone number.
+Savat bo‘sh.|Корзина пуста.|Your cart is empty.
+Savatingiz bo‘sh|Ваша корзина пуста|Your cart is empty
+Toshkent bo‘ylab yetkazish uchun manzilni kiriting.|Введите адрес для доставки по Ташкенту.|Enter an address for delivery in Tashkent.
+Mijoz:|Клиент:|Customer:
+Telefon:|Телефон:|Phone:
+Yetkazish:|Доставка:|Delivery:
+Manzil:|Адрес:|Address:
+To‘lov:|Оплата:|Payment:
+Buyurtma matnini nusxalash|Скопировать текст заказа|Copy order text
+Yopish|Закрыть|Close
+Yangi|Новый|New
+Tasdiqlandi|Подтверждён|Confirmed
+Yetkazilmoqda|Доставляется|On the way
+Yakunlandi|Завершён|Completed
+Bekor qilindi|Отменён|Cancelled
+Mening buyurtmalarim|Мои заказы|My orders
+Siz bergan buyurtmalar shu qurilmada saqlanadi|Ваши заказы хранятся на этом устройстве|Your orders are stored on this device
+Bu filtr bo‘yicha buyurtmalar topilmadi.|Заказов по этому фильтру нет.|No orders for this filter.
+🧾 Chek va tarix|🧾 Чек и история|🧾 Receipt & history
+Buyurtmadagi mahsulotlar|Товары в заказе|Items in order
+Kamaytirish|Уменьшить|Decrease
+Ko‘paytirish|Увеличить|Increase
+Qidiruvni tozalash|Очистить поиск|Clear search
+Olib tashlash|Удалить|Remove
+Katalog bo‘limlari|Разделы каталога|Catalog sections
+Buyurtmalar tarixi|История заказов|Order history
+Kun va tun rejimini almashtirish|Переключить день/ночь|Toggle day/night
+Kun / Tun rejimini almashtirish|Переключить день/ночь|Toggle day/night
+Yorqin tarqoq yorug‘lik|Яркий рассеянный свет|Bright indirect light
+Parvarishga mos|Подходит для ухода|Easy to care for
+Aloqa va shikoyat|Связь и жалобы|Contact & complaints
+Biz bilan bog‘laning|Свяжитесь с нами|Get in touch
+Qo‘ng‘iroq qilish|Позвонить|Call us
+Telegram orqali yozish|Написать в Telegram|Message on Telegram
+Shikoyat yoki taklif yuborish|Отправить жалобу или предложение|Send a complaint or suggestion
+Shikoyat|Жалоба|Complaint
+Taklif|Предложение|Suggestion
+Savol|Вопрос|Question
+Xabaringiz *|Ваше сообщение *|Your message *
+Yuborish|Отправить|Send
+Xabaringiz yuborildi. Rahmat!|Сообщение отправлено. Спасибо!|Message sent. Thank you!
+Xabar yuborilmadi. Qayta urinib ko‘ring.|Не отправлено. Попробуйте снова.|Not sent. Please try again.
+Iltimos, xabaringizni yozing.|Пожалуйста, напишите сообщение.|Please write your message.
+Aloqa ma’lumotlari tez orada qo‘shiladi. Shikoyat yoki savolingizni pastdagi forma orqali yuboring.|Контакты скоро появятся. Отправьте жалобу или вопрос через форму ниже.|Contact details are coming soon. Send your complaint or question using the form below.
+`;
+    const I18N = { ru: {}, en: {} };
+    I18N_T.trim().split('\n').forEach(l => { const p = l.split('|'); if (p.length === 3) { I18N.ru[p[0]] = p[1]; I18N.en[p[0]] = p[2]; } });
+    const DYN = { ru: {}, en: {} };
+    let LANG = 'uz';
+    const _rec = new WeakMap();
+    let _obs = null, _raf = 0;
+
+    function tr0(k, L) {
+      const ru = L === 'ru';
+      if (DYN[L][k]) return DYN[L][k];
+      if (I18N[L][k]) return I18N[L][k];
+      let m;
+      if ((m = k.match(/^(.+) • (\d+) ta$/))) return `${tr(m[1], L)} • ${m[2]} ${ru ? 'шт.' : 'items'}`;
+      if ((m = k.match(/^(\d+) ta mahsulot$/))) return ru ? `Товаров: ${m[1]}` : `${m[1]} item(s)`;
+      if ((m = k.match(/^Savatda: (\d+) dona$/))) return ru ? `В корзине: ${m[1]} шт.` : `In cart: ${m[1]}`;
+      if ((m = k.match(/^\+ Savatga qo‘shish • (.+)$/))) return `${ru ? '+ В корзину' : '+ Add to cart'} • ${m[1]}`;
+      if ((m = k.match(/^Buyurtmani rasmiylashtirish • (.+)$/))) return `${ru ? 'Оформить заказ' : 'Place order'} • ${m[1]}`;
+      if ((m = k.match(/^(.+) savatga qo‘shildi$/))) return ru ? `${tr(m[1], L)}: добавлено в корзину` : `${tr(m[1], L)} added to cart`;
+      if ((m = k.match(/^(Barchasi|Faol|Bekor qilingan) \((\d+)\)$/))) return `${tr(m[1], L)} (${m[2]})`;
+      if ((m = k.match(/^(.+) ma’lumotlari yuklanmadi\./))) return ru ? `Не удалось загрузить: ${tr(m[1], L)}. Проверьте интернет и попробуйте снова.` : `Couldn’t load: ${tr(m[1], L)}. Check your connection and try again.`;
+      if ((m = k.match(/^(.+) katalogi yuklanmoqda…$/))) return ru ? `Загрузка: ${tr(m[1], L)}…` : `Loading ${tr(m[1], L)}…`;
+      if ((m = k.match(/^(.+) ×(\d+)$/))) return `${tr(m[1], L)} ×${m[2]}`;
+      if ((m = k.match(/^(.+) • (.+)$/))) return `${tr(m[1], L)} • ${tr(m[2], L)}`;
+      return k;
+    }
+    function tr(s, L) {
+      if (!s || L === 'uz') return s;
+      return tr0(s.trim(), L).replace(/so‘m/g, L === 'ru' ? 'сум' : 'UZS');
+    }
+
+    function buildDyn() {
+      DYN.ru = {}; DYN.en = {};
+      [].concat(state.products || [], state.chinaProducts || []).forEach(p => {
+        if (!p.tr) return;
+        ['ru', 'en'].forEach(L => {
+          const t = p.tr[L] || {};
+          if (t.name) DYN[L][p.name] = t.name;
+          if (t.description) DYN[L][p.description] = t.description;
+          if (t.category && p.categoryLabel) DYN[L][p.categoryLabel] = t.category;
+        });
+      });
+    }
+
+    function applyAll() {
+      if (_obs) _obs.disconnect();
+      buildDyn();
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = w.nextNode())) {
+        const v = n.nodeValue, par = n.parentElement;
+        if (!v || !v.trim() || !par || /^(SCRIPT|STYLE|TEXTAREA)$/.test(par.tagName) || par.id === 'langLbl') continue;
+        let r = _rec.get(n);
+        if (!r || r.s !== v) { r = { o: v, s: v }; _rec.set(n, r); }
+        const brand = par.id === 'brandTitle' && r.o.trim() === 'Xonaki gullar';
+        const out = (LANG === 'uz' || brand) ? r.o : r.o.match(/^\s*/)[0] + tr(r.o.trim(), LANG) + r.o.match(/\s*$/)[0];
+        if (out !== v) n.nodeValue = out;
+        r.s = out;
+      }
+      document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el => {
+        ['placeholder', 'aria-label', 'title'].forEach(a => {
+          if (!el.hasAttribute(a)) return;
+          const cur = el.getAttribute(a), k = 'data-uz-' + a;
+          let o = el.getAttribute(k);
+          if (o === null || el.getAttribute(k + '-s') !== cur) { o = cur; el.setAttribute(k, o); }
+          const out = LANG === 'uz' ? o : tr(o, LANG);
+          if (out !== cur) el.setAttribute(a, out);
+          el.setAttribute(k + '-s', out);
+        });
+      });
+      if (_obs) _obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label', 'title'] });
+    }
+
+    function setLang(l, silent) {
+      LANG = l;
+      try { localStorage.setItem('xonaki_lang', l); } catch (_) {}
+      document.documentElement.lang = l;
+      const lb = document.getElementById('langLbl');
+      if (lb) lb.textContent = l.toUpperCase();
+      applyAll();
+      if (!silent) triggerHaptic('light');
+    }
+    function cycleLang() { setLang(LANG === 'uz' ? 'ru' : LANG === 'ru' ? 'en' : 'uz'); }
+    function initLang() {
+      let l = '';
+      try { l = localStorage.getItem('xonaki_lang') || ''; } catch (_) {}
+      if (!l) {
+        const u = tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
+        const c = ((u && u.language_code) || navigator.language || '').slice(0, 2).toLowerCase();
+        l = c === 'ru' ? 'ru' : c === 'en' ? 'en' : 'uz';
+      }
+      _obs = new MutationObserver(() => { cancelAnimationFrame(_raf); _raf = requestAnimationFrame(applyAll); });
+      setLang(l, true);
+    }
+
+    function copyOrderSummary(customMsg, orderId = null) {
+      const receipt = orderId ? findOrderById(orderId) : findOrderById(state.lastReceiptOrderId);
+      if (!receipt) return;
+      const text = buildOrderSummaryText(receipt);
+      let copied = false;
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (_) {
+        copied = false;
+      }
+
+      if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+
+      triggerHaptic('success');
+      showToast(customMsg || 'Buyurtma matni nusxalandi');
+    }
+
+    function openOrdersModal() {
+      const modal = document.getElementById('ordersHistoryModal');
+      if (!modal) return;
+      triggerHaptic('light');
+      renderOrdersModal();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderOrdersModal() {
+      const container = document.getElementById('ordersHistoryModalContent');
+      if (!container) return;
+
+      const admin = isAdminMode();
+      const filteredOrders = state.orders.filter(ord => {
+        if (state.ordersFilter === 'active') return ord.status !== 'Bekor qilindi';
+        if (state.ordersFilter === 'cancelled') return ord.status === 'Bekor qilindi';
+        return true;
+      });
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between pb-3 border-b border-app-soft">
+          <div>
+            <h2 class="text-base font-bold text-main">Mening buyurtmalarim</h2>
+            <p class="text-xs text-muted-app">
+              ${admin ? 'Admin rejimi faol • barcha buyurtmalarni boshqarish mumkin' : 'Siz bergan buyurtmalar shu qurilmada saqlanadi'}
+            </p>
+          </div>
+          <button type="button" onclick="closeModal('ordersHistoryModal')" class="w-8 h-8 rounded-full surface-muted border text-sub flex items-center justify-center text-sm font-semibold">
+            ✕
+          </button>
+        </div>
+
+        <div class="mt-3 p-2.5 rounded-2xl surface-card-alt border flex flex-wrap items-center justify-between gap-2 ${isUrlAdminParam() ? '' : 'hidden'}">
+          <div class="flex items-center gap-1.5 text-xs">
+            <span>🛡️</span>
+            <span class="font-bold text-main">Boshqaruv rejimi:</span>
+            <span class="font-semibold ${admin ? 'accent-text' : 'text-muted-app'}">${admin ? 'Admin' : 'Mijoz'}</span>
+          </div>
+
+          ${
+            admin
+              ? `
+                <button
+                  type="button"
+                  onclick="toggleAdminPinMode()"
+                  class="px-2.5 py-1 rounded-xl surface-muted border text-[11px] font-bold text-sub"
+                >
+                  Admin rejimidan chiqish
+                </button>
+              `
+              : `
+                <div class="flex items-center gap-1.5">
+                  <input
+                    id="adminPinInput"
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="8"
+                    placeholder="Admin PIN"
+                    class="app-input w-28 px-2.5 py-1 rounded-xl border text-xs"
+                  />
+                  <button
+                    type="button"
+                    onclick="toggleAdminPinMode()"
+                    class="px-2.5 py-1 rounded-xl accent-fill text-white text-[11px] font-bold"
+                  >
+                    Admin kirish
+                  </button>
+                </div>
+              `
+          }
+        </div>
+
+        <div class="flex items-center gap-1.5 mt-3 mb-3">
+          ${[
+            { id: 'all', label: `Barchasi (${state.orders.length})` },
+            { id: 'active', label: `Faol (${state.orders.filter(o => o.status !== 'Bekor qilindi').length})` },
+            { id: 'cancelled', label: `Bekor qilingan (${state.orders.filter(o => o.status === 'Bekor qilindi').length})` }
+          ].map(tab => {
+            const active = state.ordersFilter === tab.id;
+            return `
+              <button
+                type="button"
+                onclick="setOrdersFilter('${tab.id}')"
+                class="px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+                  active ? 'accent-fill text-white' : 'surface-muted border text-sub'
+                }"
+              >
+                ${escapeHTML(tab.label)}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="space-y-3">
+          ${
+            filteredOrders.length === 0
+              ? `<div class="text-center py-8 text-xs text-muted-app surface-card-alt rounded-2xl border">Bu filtr bo‘yicha buyurtmalar topilmadi.</div>`
+              : filteredOrders.map(ord => {
+                  const editable = canUserModifyOrder(ord);
+                  const deletable = canUserDeleteOrder(ord);
+                  const isCancelled = ord.status === 'Bekor qilindi';
+
+                  return `
+                    <div class="p-3.5 rounded-2xl surface-card-alt border space-y-2">
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs sm:text-sm font-extrabold text-main">${escapeHTML(ord.orderId)}</span>
+                            ${renderStatusBadge(ord.status)}
+                          </div>
+                          <div class="text-[11px] text-muted-app mt-0.5">
+                            ${escapeHTML(ord.createdAt)} • ${escapeHTML(ord.delivery?.label || '')} • ${escapeHTML(ord.paymentMethod || '')}
+                          </div>
+                        </div>
+                        <div class="text-xs sm:text-sm font-extrabold accent-text shrink-0">
+                          ${formatUZS(ord.grandTotal)}
+                        </div>
+                      </div>
+
+                      <div class="text-xs text-sub">
+                        <span class="font-semibold text-main">Mijoz:</span> ${escapeHTML(ord.customer?.name || '')} (${escapeHTML(ord.customer?.phone || '')})
+                      </div>
+                      <div class="text-xs text-sub">
+                        <span class="font-semibold text-main">Manzil:</span> ${escapeHTML(ord.customer?.address || '')}
+                      </div>
+
+                      <div class="text-xs text-main font-medium bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-2.5 py-1.5">
+                        ${(ord.items || []).map(i => `${escapeHTML(i.name)} ×${i.qty}`).join(', ')}
+                        ${
+                          ord.addons && ord.addons.length > 0
+                            ? ` <span class="accent-text">(+ ${ord.addons.map(a => escapeHTML(a.name)).join(', ')})</span>`
+                            : ''
+                        }
+                      </div>
+
+                      ${
+                        admin
+                          ? `
+                            <div class="flex items-center gap-2 pt-0.5">
+                              <label class="text-[11px] font-semibold text-muted-app shrink-0">Holatni o‘zgartirish:</label>
+                              <select
+                                onchange="changeOrderStatus('${escapeAttr(ord.orderId)}', this.value)"
+                                class="app-input flex-1 px-2.5 py-1.5 rounded-xl border text-xs font-semibold"
+                              >
+                                ${ORDER_STATUSES.map(st => `<option value="${st.id}" ${ord.status === st.id ? 'selected' : ''}>${st.label}</option>`).join('')}
+                              </select>
+                            </div>
+                          `
+                          : ''
+                      }
+
+                      ${renderOrderHistoryBlock(ord, true)}
+
+                      <div class="flex items-center justify-between gap-2 pt-2 border-t border-app-soft flex-wrap">
+                        <button
+                          type="button"
+                          onclick="state.lastReceiptOrderId = '${escapeAttr(ord.orderId)}'; closeModal('ordersHistoryModal'); openReceiptModal('${escapeAttr(ord.orderId)}');"
+                          class="px-2.5 py-1.5 rounded-xl surface-muted border text-main text-xs font-semibold"
+                        >
+                          🧾 Chek va tarix
+                        </button>
+
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          ${
+                            editable
+                              ? `
+                                <button
+                                  type="button"
+                                  onclick="openEditOrderModal('${escapeAttr(ord.orderId)}')"
+                                  class="px-2.5 py-1.5 rounded-xl accent-fill text-white text-xs font-semibold"
+                                >
+                                  ✏️ Tahrirlash
+                                </button>
+                              `
+                              : ''
+                          }
+                          ${
+                            !isCancelled && (admin || ord.status === 'Yangi')
+                              ? `
+                                <button
+                                  type="button"
+                                  onclick="cancelOrderAction('${escapeAttr(ord.orderId)}')"
+                                  class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-500 text-xs font-semibold"
+                                >
+                                  🚫 Bekor qilish
+                                </button>
+                              `
+                              : ''
+                          }
+                          ${
+                            deletable
+                              ? `
+                                <button
+                                  type="button"
+                                  onclick="deleteOrderAction('${escapeAttr(ord.orderId)}')"
+                                  class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-500 text-xs font-semibold"
+                                >
+                                  🗑 O‘chirish
+                                </button>
+                              `
+                              : ''
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')
+          }
+        </div>
+      `;
+    }
+
+    function findOrderById(orderId) {
+      if (orderId) {
+        const found = state.orders.find(o => o.orderId === orderId);
+        if (found) return found;
+      }
+      if (state.lastReceiptOrderId) {
+        const last = state.orders.find(o => o.orderId === state.lastReceiptOrderId);
+        if (last) return last;
+      }
+      return state.orders[0] || null;
+    }
+
+    /**
+     * =========================================================================
+     * 9. MODAL, TOAST & INITIALIZATION
+     * =========================================================================
+     */
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function handleBackdropClick(event, modalId) {
+      if (event.target && event.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      const textEl = document.getElementById('toastMessage');
+      if (!banner || !textEl) return;
+      textEl.textContent = message;
+      banner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 2400);
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHTML(str).replace(/`/g, '&#96;');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTheme(detectInitialTheme(), false);
+      initTelegramSDK();
+      initLang();
+      applyAdminVisibility();
+      applyStorefrontUI();
+
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.placeholder = getTabConfig(state.activeTab).searchPlaceholder;
+      }
+
+      const cachedPlants = loadJSON(STORAGE_KEYS.CACHED_SHEET_PRODUCTS, []);
+      if (cachedPlants.length > 0) {
+        state.products = cachedPlants;
+        state.dataSourceLabel.plants = 'Sheets kesh';
+        state.loadStatus.plants = 'ok';
+      }
+
+      const cachedChina = loadJSON(STORAGE_KEYS.CACHED_CHINA_PRODUCTS, []);
+      if (cachedChina.length > 0) {
+        state.chinaProducts = cachedChina;
+        state.dataSourceLabel.china = '2-varaq kesh';
+        state.loadStatus.china = 'ok';
+      }
+
+      updateDataSourceBadge();
+      renderProducts();
+      renderFloatingCartBar();
+
+      syncAllSheets(false);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Xonaki Gullar",
+  "description": "Xonaki gullar va Xitoy tovarlari mini ilovasi — jonli katalog, Gmail orqali YouTube va saytlar bo'limi hamda Gemini AI maslahatchi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
