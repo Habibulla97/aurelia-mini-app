@@ -29,7 +29,7 @@ function StatusBadge({ status, themeMode }: { status: OrderStatus; themeMode: Th
 
 export function buildOrderSummaryText(receipt: OrderRecord): string {
   const lines = [
-    `XONAKI GULLAR — BUYURTMA`,
+    `AURELIA — BUYURTMA`,
     `ID: ${receipt.orderId} (${receipt.createdAt})`,
     `Holat: ${receipt.status}`,
     `Mijoz: ${receipt.customer.name}`,
@@ -871,7 +871,7 @@ export function SheetSyncModal({
           <div>
             <h2 className="text-base font-bold text-main">Google Sheets orqali boshqarish</h2>
             <p className="text-xs text-muted-app">
-              1-varaq (O‘simliklar) va 2-varaq (Xitoy tovarlari) CSV havolalari
+              1-varaq (Asosiy katalog) va 2-varaq (Xitoy tovarlari) CSV havolalari
             </p>
           </div>
           <button
@@ -886,7 +886,7 @@ export function SheetSyncModal({
         <div className="space-y-3.5 pt-3.5">
           <div>
             <label className="block text-xs font-semibold text-sub mb-1">
-              1-varaq CSV havolasi (O‘simliklar)
+              1-varaq CSV havolasi (Asosiy katalog)
             </label>
             <input
               type="url"

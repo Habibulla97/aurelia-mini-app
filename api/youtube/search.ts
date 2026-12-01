@@ -83,7 +83,7 @@ function parseYtInitialDataFromHtml(html: string): unknown | null {
 }
 
 export async function searchYouTubeVideos(rawQuery: string): Promise<YouTubeSearchVideo[]> {
-  const q = rawQuery.trim().slice(0, 120) || 'xonaki gullar parvarishi';
+  const q = rawQuery.trim().slice(0, 120) || 'yangi gadjetlar tovarlar obzor';
 
   const urls = [
     `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&sp=EgIQAQ%3D%3D`,
@@ -117,7 +117,7 @@ export async function searchYouTubeVideos(rawQuery: string): Promise<YouTubeSear
 export async function GET(request: Request): Promise<Response> {
   try {
     const url = new URL(request.url);
-    const q = url.searchParams.get('q') || 'xonaki gullar parvarishi';
+    const q = url.searchParams.get('q') || 'yangi gadjetlar tovarlar obzor';
     const videos = await searchYouTubeVideos(q);
     return Response.json({ ok: true, query: q, videos });
   } catch (err) {

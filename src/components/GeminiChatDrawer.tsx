@@ -12,19 +12,19 @@ interface GeminiChatDrawerProps {
 
 const STARTER_PROMPTS: Record<LangCode, string[]> = {
   uz: [
-    'Uyim yorug‘ligi kam, qaysi gul mos?',
-    'Monstera parvarishi qanday?',
-    'Sovg‘a uchun eng yaxshi gul va tuvak?',
+    'Sovg‘a uchun eng ommabop mahsulotlar qaysilar?',
+    'Yetkazib berish va to‘lov tartibi qanday?',
+    'Byudjetimga mos eng yaxshi variantni tavsiya qiling',
   ],
   ru: [
-    'Какой цветок подойдёт для комнаты с полутенью?',
-    'Как ухаживать за монстерой?',
-    'Посоветуйте комплект в подарок',
+    'Какие товары лучше всего подойдут в подарок?',
+    'Как работают доставка и оплата?',
+    'Посоветуйте лучший вариант под мой бюджет',
   ],
   en: [
-    'Which houseplant fits low light?',
-    'How do I care for a Monstera?',
-    'Best plant and pot combo for a gift?',
+    'Which products are best for a gift?',
+    'How do delivery and payment work?',
+    'Recommend the best option for my budget',
   ],
 };
 
@@ -32,7 +32,6 @@ export function GeminiChatDrawer({
   lang,
   activeTab,
   products,
-  hasFloatingCartBar,
 }: GeminiChatDrawerProps) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
@@ -55,17 +54,16 @@ export function GeminiChatDrawer({
       role: 'model',
       text:
         lang === 'ru'
-          ? 'Здравствуйте! Я AI-консультант магазина Aurelia. Спрашивайте про комнатные растения, уход, товары из Китая или выбор подарка!'
+          ? 'Здравствуйте! Я AI-консультант Aurelia. Помогу выбрать товары, сравнить модели и оформить заказ!'
           : lang === 'en'
-            ? 'Hello! I am the Aurelia Gemini AI advisor. Ask me about houseplants, care tips, pots, or China products!'
-            : 'Salom! Men Aurelia do‘konining Gemini AI maslahatchisiman. Xonaki gullar parvarishi, tuvak-grunt tanlash yoki Xitoy tovarlari haqida bemalol so‘rang!',
+            ? 'Hello! I am the Aurelia AI advisor. Ask me about products, sizing, comparisons, or delivery!'
+            : 'Salom! Men Aurelia do‘konining AI maslahatchisiman. Istalgan mahsulotni tanlash, narx va yetkazib berish bo‘yicha bemalol so‘rang!',
       at: '',
     },
   ]);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Keep circular AI bubble floating clearly in the upper-right area of the viewport
   useEffect(() => {
     const setInitialPos = () => {
       const btnSize = 56;
@@ -211,7 +209,6 @@ export function GeminiChatDrawer({
 
   return (
     <>
-      {/* Circular Floating & Draggable AI Chat Bubble */}
       <button
         type="button"
         onPointerDown={handlePointerDown}
@@ -225,38 +222,30 @@ export function GeminiChatDrawer({
         title={tText('AI Maslahatchi', lang)}
         style={
           pos
-            ? {
-                left: `${pos.x}px`,
-                top: `${pos.y}px`,
-              }
-            : {
-                right: '18px',
-                top: '185px',
-              }
+            ? { left: `${pos.x}px`, top: `${pos.y}px` }
+            : { right: '18px', top: '185px' }
         }
-        className={`glow-btn fixed z-40 w-14 h-14 rounded-full accent-fill text-white shadow-[0_10px_28px_rgba(0,115,215,0.42)] flex items-center justify-center border-2 border-white/65 backdrop-blur-md touch-none select-none cursor-grab active:cursor-grabbing ${
+        className={`glow-btn fixed z-40 w-14 h-14 rounded-full accent-fill shadow-[0_12px_30px_rgba(0,0,0,0.34)] flex items-center justify-center border border-white/35 backdrop-blur-xl touch-none select-none cursor-grab active:cursor-grabbing ${
           isDragging ? 'scale-105' : 'ai-float-bubble'
         }`}
       >
         <div className="relative flex items-center justify-center pointer-events-none">
           <Bot className="w-6 h-6" />
-          <Sparkles className="w-3.5 h-3.5 text-[#ffe6b0] absolute -top-2 -right-2" />
+          <Sparkles className="w-3.5 h-3.5 text-zinc-200 absolute -top-2 -right-2" />
         </div>
       </button>
 
-      {/* AI Chat Slide-Over Sheet */}
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-end sm:p-4 bg-slate-950/45 backdrop-blur-[3px]"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-end sm:p-4 bg-black/50 backdrop-blur-sm"
           onClick={(e) => {
             if (e.target === e.currentTarget) setOpen(false);
           }}
         >
           <div className="w-full sm:w-[420px] h-[82vh] sm:h-[600px] surface-card border rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-slide-up sm:animate-fade-in">
-            {/* Header */}
             <div className="px-4 py-3.5 border-b border-app-soft flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full accent-fill text-white flex items-center justify-center border border-white/40">
+                <div className="w-9 h-9 rounded-full accent-fill flex items-center justify-center border border-white/25">
                   <Bot className="w-5 h-5" />
                 </div>
                 <div>
@@ -264,7 +253,7 @@ export function GeminiChatDrawer({
                     {tText('AI Maslahatchi', lang)}
                   </h2>
                   <p className="text-[11px] text-muted-app">
-                    Gullar, parvarish va tovarlar bo‘yicha yordam
+                    Aurelia universal savdo yordamchisi
                   </p>
                 </div>
               </div>
@@ -278,7 +267,6 @@ export function GeminiChatDrawer({
               </button>
             </div>
 
-            {/* Messages */}
             <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
               {messages.map((msg) => {
                 const isUser = msg.role === 'user';
@@ -290,7 +278,7 @@ export function GeminiChatDrawer({
                     <div
                       className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
                         isUser
-                          ? 'accent-fill text-white rounded-br-sm'
+                          ? 'accent-fill rounded-br-sm'
                           : 'surface-card-alt border text-main rounded-bl-sm'
                       }`}
                     >
@@ -315,7 +303,6 @@ export function GeminiChatDrawer({
               )}
             </div>
 
-            {/* Starter Prompts */}
             {messages.length <= 2 && (
               <div className="px-3.5 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                 {STARTER_PROMPTS[lang].map((prompt) => (
@@ -331,7 +318,6 @@ export function GeminiChatDrawer({
               </div>
             )}
 
-            {/* Input Form */}
             <form
               onSubmit={handleSubmit}
               className="p-3 border-t border-app-soft flex items-center gap-2"
@@ -346,7 +332,7 @@ export function GeminiChatDrawer({
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                className="glow-btn w-10 h-10 rounded-xl accent-fill text-white flex items-center justify-center disabled:opacity-50 shrink-0"
+                className="glow-btn w-10 h-10 rounded-xl accent-fill flex items-center justify-center disabled:opacity-50 shrink-0"
                 aria-label="Yuborish"
               >
                 <Send className="w-4 h-4" />

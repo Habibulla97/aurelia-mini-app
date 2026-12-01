@@ -4,10 +4,10 @@ import {
   deleteDoc,
   doc,
   onSnapshot,
-  orderBy,
   query,
   serverTimestamp,
   setDoc,
+  where,
 } from 'firebase/firestore';
 import {
   BookmarkPlus,
@@ -48,88 +48,40 @@ interface SearchVideoResult {
   thumbnail: string;
 }
 
-const CURATED_MEDIA: MediaLinkItem[] = [
+const CURATED_WEBSITES: MediaLinkItem[] = [
   {
-    id: 'yt_ildiz_ozuqa',
-    type: 'youtube',
-    title: 'Xona gullari uchun tabiiy va foydali ozuqa (ildiz)',
-    url: 'https://www.youtube.com/watch?v=ui4DFSZVDAA',
-    description: 'ildiz · Xonaki gullarni tez o‘stirish va barglarini yashnatish usuli.',
-    curated: true,
-  },
-  {
-    id: 'yt_zamiokulkas_uz',
-    type: 'youtube',
-    title: 'Zamiokulkas gulining to‘liq parvarishi va ozuqalari',
-    url: 'https://www.youtube.com/watch?v=2qJh3RSf4yQ',
-    description: 'Dollar daraxti (Zamiokulkas) ni ko‘paytirish va to‘g‘ri parvarish qilish.',
-    curated: true,
-  },
-  {
-    id: 'yt_romashka_parvarish',
-    type: 'youtube',
-    title: 'Xonaki gullar parvarishi: kasallik va sarg‘ayishni oldini olish',
-    url: 'https://www.youtube.com/watch?v=QCTY4aOX-7k',
-    description: 'Barg sarg‘ayishi sabablari va gullarni sog‘lom oziqlantirish darsi.',
-    curated: true,
-  },
-  {
-    id: 'yt_tuvak_ekish',
-    type: 'youtube',
-    title: 'Gul ekish texnologiyasi — tuvakka to‘g‘ri gul ekamiz',
-    url: 'https://www.youtube.com/watch?v=8OQvCHPp5Bc',
-    description: 'Mehnat Darsi · Tuvak tanlash, drenaj va gul ko‘chirish bo‘yicha qo‘llanma.',
-    curated: true,
-  },
-  {
-    id: 'yt_anturium',
-    type: 'youtube',
-    title: 'Anturium (Erkak baxti va Ayol baxti) gulini to‘g‘ri sug‘orish',
-    url: 'https://www.youtube.com/watch?v=Oe6i2AoQ9tc',
-    description: 'ildiz · Xonaki gullarning ildizi chirimasligi uchun sug‘orish qoidalari.',
-    curated: true,
-  },
-  {
-    id: 'yt_monstera_tips',
-    type: 'youtube',
-    title: '7 Monstera Plant Care Tips (Monstera Deliciosa)',
-    url: 'https://www.youtube.com/watch?v=g6FErRqDnAI',
-    description: 'MonstroFarm · Monstera barglarini yirik va chiroyli o‘stirish sirlari.',
-    curated: true,
-  },
-  {
-    id: 'web_plants_wiki',
+    id: 'web_youtube_trend',
     type: 'website',
-    title: 'Xonaki o‘simliklar ensiklopediyasi',
-    url: 'https://en.wikipedia.org/wiki/Houseplant',
-    description: 'Xonaki gullar turlari, kelib chiqishi va parvarish asoslari.',
+    title: 'YouTube — Yangi texnika va trend videolar',
+    url: 'https://www.youtube.com/results?search_query=yangi+gadjetlar+obzor',
+    description: 'YouTube platformasida yangi gadjetlar, kiyim va ommabop obzorlar.',
     curated: true,
   },
   {
-    id: 'web_rhs',
+    id: 'web_minimal_wiki',
     type: 'website',
-    title: 'Royal Horticultural Society — O‘simliklar bazasi',
-    url: 'https://www.rhs.org.uk/plants',
-    description: 'Minglab o‘simliklar uchun yorug‘lik, tuproq va harorat ma’lumotnomasi.',
+    title: 'Minimalizm va zamonaviy dizayn asoslari',
+    url: 'https://en.wikipedia.org/wiki/Minimalism',
+    description: 'Minimalistik estetika, dizayn va zamonaviy uslub ensiklopediyasi.',
     curated: true,
   },
   {
-    id: 'web_youtube_home',
+    id: 'web_google_shopping',
     type: 'website',
-    title: 'YouTube — Xonaki gullar videolari',
-    url: 'https://www.youtube.com/results?search_query=xonaki+gullar+parvarishi',
-    description: 'YouTube platformasida o‘zbek va jahon bog‘bonlarining yangi videolari.',
+    title: 'Xalqaro brendlar va kolleksiyalar sharhi',
+    url: 'https://www.behance.net',
+    description: 'Brending, zamonaviy mahsulot dizayni va vizual g‘oyalar.',
     curated: true,
   },
 ];
 
 const QUICK_YT_TOPICS = [
-  { label: 'Xonaki gullar', query: 'xonaki gullar parvarishi' },
-  { label: 'Zamiokulkas', query: 'zamiokulkas parvarishi' },
-  { label: 'Monstera', query: 'monstera parvarishi' },
-  { label: 'Orxideya', query: 'orxideya guli parvarishi' },
-  { label: 'Fikus', query: 'fikus benjamin parvarishi' },
-  { label: 'Tuvak va grunt', query: 'tuvakka gul ekish grunt' },
+  { label: 'Yangi gadjetlar', query: 'yangi gadjetlar tovarlar obzor' },
+  { label: 'Minimalizm uslubi', query: 'minimalist tech lifestyle setup' },
+  { label: 'Moda & Kiyim', query: 'zamonaviy erkaklar ayollar kiyim trend' },
+  { label: 'Krossovkalar', query: 'best sneakers review 2025' },
+  { label: 'Uy jihozlari', query: 'smart home gadgets unboxing' },
+  { label: 'Avto aksessuarlar', query: 'foydali avto aksessuarlar' },
 ];
 
 function loadLocalLinks(): MediaLinkItem[] {
@@ -201,6 +153,7 @@ export function MediaHubSection({
   const [formError, setFormError] = useState('');
 
   const playerRef = useRef<HTMLDivElement | null>(null);
+  const autoLoadedRef = useRef(false);
   const isVerified = Boolean(user && user.emailVerified);
   const isTelegramMiniApp = Boolean(window.Telegram?.WebApp?.initData);
 
@@ -211,23 +164,31 @@ export function MediaHubSection({
     }
 
     const colPath = `users/${user.uid}/mediaLinks`;
-    const q = query(collection(db, colPath), orderBy('createdAt', 'desc'));
+    const q = query(collection(db, colPath), where('ownerId', '==', user.uid));
     const unsub = onSnapshot(
       q,
       (snap) => {
-        const items: MediaLinkItem[] = snap.docs.map((d) => {
+        const rows: { item: MediaLinkItem; ts: number }[] = snap.docs.map((d) => {
           const data = d.data();
+          const ts =
+            data.createdAt && typeof data.createdAt.toMillis === 'function'
+              ? data.createdAt.toMillis()
+              : 0;
           return {
-            id: d.id,
-            ownerId: String(data.ownerId || user.uid),
-            type: data.type === 'youtube' ? 'youtube' : 'website',
-            title: String(data.title || ''),
-            url: String(data.url || ''),
-            description: String(data.description || ''),
-            curated: false,
+            ts,
+            item: {
+              id: d.id,
+              ownerId: String(data.ownerId || user.uid),
+              type: data.type === 'youtube' ? 'youtube' : 'website',
+              title: String(data.title || ''),
+              url: String(data.url || ''),
+              description: String(data.description || ''),
+              curated: false,
+            },
           };
         });
-        setCloudLinks(items);
+        rows.sort((a, b) => b.ts - a.ts);
+        setCloudLinks(rows.map((r) => r.item));
       },
       (err) => {
         handleFirestoreError(err, OperationType.LIST, colPath);
@@ -252,7 +213,6 @@ export function MediaHubSection({
       return;
     }
 
-    // If user pasted a direct YouTube link in the search bar, play it right away!
     const directVideoId = extractYouTubeVideoId(trimmed);
     if (directVideoId) {
       const directItem: MediaLinkItem = {
@@ -296,6 +256,13 @@ export function MediaHubSection({
       setSearchingYt(false);
     }
   }, []);
+
+  // Load initial universal YouTube videos once on first visit
+  useEffect(() => {
+    if (autoLoadedRef.current) return;
+    autoLoadedRef.current = true;
+    runYouTubeSearch(QUICK_YT_TOPICS[0].query);
+  }, [runYouTubeSearch]);
 
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -427,13 +394,10 @@ export function MediaHubSection({
     ...localLinks.filter((l) => !cloudLinks.some((c) => c.id === l.id || c.url === l.url)),
   ];
 
-  const allVideos = [
-    ...mergedUserLinks.filter((l) => l.type === 'youtube'),
-    ...CURATED_MEDIA.filter((l) => l.type === 'youtube'),
-  ];
+  const savedVideos = mergedUserLinks.filter((l) => l.type === 'youtube');
   const allSites = [
     ...mergedUserLinks.filter((l) => l.type === 'website'),
-    ...CURATED_MEDIA.filter((l) => l.type === 'website'),
+    ...CURATED_WEBSITES,
   ];
 
   const activeVideoId = activeVideo ? extractYouTubeVideoId(activeVideo.url) : null;
@@ -469,8 +433,6 @@ export function MediaHubSection({
                 type="button"
                 onClick={() => {
                   setYtQuery('');
-                  setSearchResults([]);
-                  setActiveSearchLabel('');
                   setSearchError('');
                 }}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full surface-card-alt border text-muted-app flex items-center justify-center"
@@ -483,7 +445,7 @@ export function MediaHubSection({
           <button
             type="submit"
             disabled={searchingYt}
-            className="glow-btn px-4 py-2.5 rounded-2xl accent-fill text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 disabled:opacity-60"
+            className="glow-btn px-4 py-2.5 rounded-2xl accent-fill text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 disabled:opacity-60"
           >
             {searchingYt ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -533,7 +495,7 @@ export function MediaHubSection({
               <button
                 type="button"
                 onClick={() => openExternalUrl(activeVideo.url)}
-                className="glow-btn px-2.5 py-1.5 rounded-xl accent-fill text-white text-[11px] font-bold flex items-center gap-1"
+                className="glow-btn px-2.5 py-1.5 rounded-xl accent-fill text-[11px] font-bold flex items-center gap-1"
               >
                 <span>YouTube ilovasida</span>
                 <ExternalLink className="w-3 h-3" />
@@ -559,36 +521,24 @@ export function MediaHubSection({
               allowFullScreen
             />
           </div>
-          <div className="px-4 py-2 surface-card-alt border-t border-app-soft text-[11px] text-muted-app flex items-center justify-between gap-2">
-            <span>
-              Ayrim mualliflar videoni tashqi saytda ko‘rishni cheklagan bo‘lsa, yuqoridagi
-              «YouTube ilovasida» tugmasi orqali oching.
-            </span>
+          <div className="px-4 py-2 surface-card-alt border-t border-app-soft text-[11px] text-muted-app">
+            Ayrim mualliflar videoni tashqi saytda ko‘rishni cheklagan bo‘lsa, yuqoridagi
+            «YouTube ilovasida» tugmasi orqali oching.
           </div>
         </div>
       )}
 
-      {/* Live YouTube Search Results */}
+      {/* Live YouTube Results */}
       {searchResults.length > 0 && (
         <section className="space-y-3">
           <div className="surface-card-alt border rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2">
             <h2 className="text-sm sm:text-base font-bold text-main flex items-center gap-2 min-w-0">
               <Search className="w-4 h-4 accent-text shrink-0" />
-              <span className="truncate">Qidiruv natijalari: «{activeSearchLabel}»</span>
+              <span className="truncate">YouTube: «{activeSearchLabel}»</span>
             </h2>
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-xs text-muted-app tabular-nums">{searchResults.length} ta</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchResults([]);
-                  setActiveSearchLabel('');
-                }}
-                className="text-xs font-semibold text-sub hover:text-main"
-              >
-                Yopish
-              </button>
-            </div>
+            <span className="text-xs text-muted-app tabular-nums shrink-0">
+              {searchResults.length} ta
+            </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -610,7 +560,7 @@ export function MediaHubSection({
                     onClick={() => setActiveVideo(videoItem)}
                     className="cursor-pointer group"
                   >
-                    <div className="relative aspect-video bg-slate-900 overflow-hidden">
+                    <div className="relative aspect-video bg-zinc-900 overflow-hidden">
                       <img
                         src={v.thumbnail}
                         alt={v.title}
@@ -618,8 +568,8 @@ export function MediaHubSection({
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
-                      <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/20 transition">
-                        <div className="w-11 h-11 rounded-full bg-white/90 text-slate-900 flex items-center justify-center shadow-lg">
+                      <div className="absolute inset-0 bg-black/25 flex items-center justify-center group-hover:bg-black/15 transition">
+                        <div className="w-11 h-11 rounded-full bg-white/90 text-zinc-900 flex items-center justify-center shadow-lg">
                           <PlayCircle className="w-6 h-6" />
                         </div>
                       </div>
@@ -642,7 +592,7 @@ export function MediaHubSection({
                     <button
                       type="button"
                       onClick={() => setActiveVideo(videoItem)}
-                      className="glow-btn px-3 py-1.5 rounded-xl accent-fill text-white text-[11px] font-bold flex items-center gap-1"
+                      className="glow-btn px-3 py-1.5 rounded-xl accent-fill text-[11px] font-bold flex items-center gap-1"
                     >
                       <PlayCircle className="w-3.5 h-3.5" />
                       <span>Ko‘rish</span>
@@ -674,76 +624,75 @@ export function MediaHubSection({
         </section>
       )}
 
-      {/* Curated & Saved Real YouTube Videos Grid */}
-      <section className="space-y-3">
-        <div className="surface-card-alt border rounded-2xl px-3.5 py-2 flex items-center justify-between">
-          <h2 className="text-sm sm:text-base font-bold text-main flex items-center gap-2">
-            <Youtube className="w-4 h-4 text-rose-500" />
-            <span>YouTube Videolar</span>
-          </h2>
-          <span className="text-xs text-muted-app tabular-nums">{allVideos.length} ta</span>
-        </div>
+      {/* User Saved YouTube Videos */}
+      {savedVideos.length > 0 && (
+        <section className="space-y-3">
+          <div className="surface-card-alt border rounded-2xl px-3.5 py-2 flex items-center justify-between">
+            <h2 className="text-sm sm:text-base font-bold text-main flex items-center gap-2">
+              <Youtube className="w-4 h-4 text-rose-500" />
+              <span>Saqlangan Videolar</span>
+            </h2>
+            <span className="text-xs text-muted-app tabular-nums">{savedVideos.length} ta</span>
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {allVideos.map((video) => {
-            const vid = extractYouTubeVideoId(video.url);
-            const thumb = vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : '';
-            return (
-              <div
-                key={video.id}
-                className="surface-card border rounded-2xl overflow-hidden flex flex-col justify-between"
-              >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {savedVideos.map((video) => {
+              const vid = extractYouTubeVideoId(video.url);
+              const thumb = vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : '';
+              return (
                 <div
-                  onClick={() => setActiveVideo(video)}
-                  className="cursor-pointer group"
+                  key={video.id}
+                  className="surface-card border rounded-2xl overflow-hidden flex flex-col justify-between"
                 >
-                  <div className="relative aspect-video bg-slate-900 overflow-hidden">
-                    {thumb && (
-                      <img
-                        src={thumb}
-                        alt={video.title}
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    )}
-                    <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/20 transition">
-                      <div className="w-11 h-11 rounded-full bg-white/90 text-slate-900 flex items-center justify-center shadow-lg">
-                        <PlayCircle className="w-6 h-6" />
+                  <div
+                    onClick={() => setActiveVideo(video)}
+                    className="cursor-pointer group"
+                  >
+                    <div className="relative aspect-video bg-zinc-900 overflow-hidden">
+                      {thumb && (
+                        <img
+                          src={thumb}
+                          alt={video.title}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      )}
+                      <div className="absolute inset-0 bg-black/25 flex items-center justify-center group-hover:bg-black/15 transition">
+                        <div className="w-11 h-11 rounded-full bg-white/90 text-zinc-900 flex items-center justify-center shadow-lg">
+                          <PlayCircle className="w-6 h-6" />
+                        </div>
                       </div>
                     </div>
+                    <div className="p-3">
+                      <h3 className="text-xs sm:text-sm font-bold text-main line-clamp-2">
+                        {video.title}
+                      </h3>
+                      {video.description && (
+                        <p className="text-[11px] text-muted-app line-clamp-2 mt-1">
+                          {video.description}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <div className="p-3">
-                    <h3 className="text-xs sm:text-sm font-bold text-main line-clamp-2">
-                      {video.title}
-                    </h3>
-                    {video.description && (
-                      <p className="text-[11px] text-muted-app line-clamp-2 mt-1">
-                        {video.description}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <div className="px-3 pb-3 pt-1 flex items-center justify-between gap-2 border-t border-app-soft">
-                  <button
-                    type="button"
-                    onClick={() => setActiveVideo(video)}
-                    className="glow-btn px-3 py-1.5 rounded-xl accent-fill text-white text-[11px] font-bold flex items-center gap-1"
-                  >
-                    <PlayCircle className="w-3.5 h-3.5" />
-                    <span>Ko‘rish</span>
-                  </button>
-                  <div className="flex items-center gap-1.5">
+                  <div className="px-3 pb-3 pt-1 flex items-center justify-between gap-2 border-t border-app-soft">
                     <button
                       type="button"
-                      onClick={() => openExternalUrl(video.url)}
-                      className="px-2.5 py-1.5 rounded-xl surface-muted border text-sub hover:text-main text-[11px] font-semibold flex items-center gap-1"
-                      title="YouTube da ochish"
+                      onClick={() => setActiveVideo(video)}
+                      className="glow-btn px-3 py-1.5 rounded-xl accent-fill text-[11px] font-bold flex items-center gap-1"
                     >
-                      <span>YouTube</span>
-                      <ExternalLink className="w-3 h-3" />
+                      <PlayCircle className="w-3.5 h-3.5" />
+                      <span>Ko‘rish</span>
                     </button>
-                    {!video.curated && (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openExternalUrl(video.url)}
+                        className="px-2.5 py-1.5 rounded-xl surface-muted border text-sub hover:text-main text-[11px] font-semibold flex items-center gap-1"
+                      >
+                        <span>YouTube</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteLink(video.id)}
@@ -752,14 +701,14 @@ export function MediaHubSection({
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
-                    )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Websites Grid */}
       <section className="space-y-3">
@@ -802,7 +751,7 @@ export function MediaHubSection({
                 <button
                   type="button"
                   onClick={() => setActiveSite(site)}
-                  className="glow-btn flex-1 py-1.5 px-3 rounded-xl accent-fill text-white text-[11px] font-bold"
+                  className="glow-btn flex-1 py-1.5 px-3 rounded-xl accent-fill text-[11px] font-bold"
                 >
                   Ilovada ochish
                 </button>
@@ -834,7 +783,7 @@ export function MediaHubSection({
               onClick={() => setNewType('youtube')}
               className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 ${
                 newType === 'youtube'
-                  ? 'accent-fill text-white border-transparent'
+                  ? 'accent-fill border-transparent'
                   : 'surface-muted text-sub border-app'
               }`}
             >
@@ -846,7 +795,7 @@ export function MediaHubSection({
               onClick={() => setNewType('website')}
               className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 ${
                 newType === 'website'
-                  ? 'accent-fill text-white border-transparent'
+                  ? 'accent-fill border-transparent'
                   : 'surface-muted text-sub border-app'
               }`}
             >
@@ -861,7 +810,7 @@ export function MediaHubSection({
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               maxLength={120}
-              placeholder="Sarlavha (masalan: Fikus parvarishi) *"
+              placeholder="Sarlavha (masalan: Yangi model sharhi) *"
               className="app-input w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm"
             />
             <input
@@ -894,7 +843,7 @@ export function MediaHubSection({
           <button
             type="submit"
             disabled={savingLink}
-            className="glow-btn px-5 py-2.5 rounded-2xl accent-fill text-white text-xs sm:text-sm font-bold disabled:opacity-60"
+            className="glow-btn px-5 py-2.5 rounded-2xl accent-fill text-xs sm:text-sm font-bold disabled:opacity-60"
           >
             {savingLink ? 'Saqlanmoqda...' : '+ Ro‘yxatga saqlash'}
           </button>
@@ -950,7 +899,7 @@ export function MediaHubSection({
             <button
               type="button"
               onClick={() => openExternalUrl(window.location.href)}
-              className="px-2.5 py-1 rounded-lg accent-fill text-white font-bold flex items-center gap-1 shrink-0"
+              className="px-2.5 py-1 rounded-lg accent-fill font-bold flex items-center gap-1 shrink-0"
             >
               <span>Brauzerda ochish</span>
               <ExternalLink className="w-3 h-3" />
@@ -962,7 +911,7 @@ export function MediaHubSection({
       {/* In-App Website Viewer Modal */}
       {activeSite && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-[2px] p-2 sm:p-5"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-2 sm:p-5"
           onClick={(e) => {
             if (e.target === e.currentTarget) setActiveSite(null);
           }}
@@ -979,7 +928,7 @@ export function MediaHubSection({
                 <button
                   type="button"
                   onClick={() => openExternalUrl(activeSite.url)}
-                  className="glow-btn px-3 py-1.5 rounded-xl accent-fill text-white text-xs font-bold flex items-center gap-1"
+                  className="glow-btn px-3 py-1.5 rounded-xl accent-fill text-xs font-bold flex items-center gap-1"
                 >
                   <span>Yangi oynada ochish</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -1003,11 +952,9 @@ export function MediaHubSection({
               />
             </div>
 
-            <div className="px-4 py-2 surface-card-alt border-t border-app-soft text-[11px] text-muted-app flex items-center justify-between">
-              <span>
-                Ayrim saytlar ichki ramkada ochilishni cheklashi mumkin — yuqoridagi «Yangi oynada
-                ochish» tugmasidan foydalaning.
-              </span>
+            <div className="px-4 py-2 surface-card-alt border-t border-app-soft text-[11px] text-muted-app">
+              Ayrim saytlar ichki ramkada ochilishni cheklashi mumkin — yuqoridagi «Yangi oynada
+              ochish» tugmasidan foydalaning.
             </div>
           </div>
         </div>

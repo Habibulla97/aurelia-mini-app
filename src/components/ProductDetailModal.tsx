@@ -64,8 +64,8 @@ export function ProductDetailModal({
 
           <p className="text-xs sm:text-sm text-sub leading-relaxed">{desc}</p>
 
-          <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs text-sub">
-            <span className="font-bold text-amber-600 dark:text-amber-400">
+          <div className="p-3 rounded-2xl surface-card-alt border text-xs text-sub">
+            <span className="font-bold text-main">
               {tText('Eslatma:', lang)}{' '}
             </span>
             {tText(product.careTip, lang)}
@@ -86,7 +86,7 @@ export function ProductDetailModal({
                 onClick={() => onAddProduct(matchingPot.id)}
                 className="glow-btn px-3 py-1.5 rounded-xl surface-card border accent-soft-border accent-text text-xs font-bold shrink-0"
               >
-                {tText('+ Tuvak', lang)}
+                {tText('+ Qo‘shish', lang)}
               </button>
             </div>
           )}

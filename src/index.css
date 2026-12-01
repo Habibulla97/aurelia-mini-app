@@ -3,43 +3,39 @@
 
 :root,
 :root[data-theme="light"] {
-  --tg-bg: #0098ea;
-  --tg-header-bg: rgba(255, 255, 255, 0.56);
-  --tg-card: rgba(255, 255, 255, 0.72);
-  --tg-card-alt: rgba(255, 255, 255, 0.58);
-  --tg-surface-muted: rgba(255, 255, 255, 0.64);
-  --tg-text: #06213d;
-  --tg-text-secondary: #133a60;
-  --tg-muted: #2e5b86;
-  --tg-border: rgba(255, 255, 255, 0.72);
-  --tg-border-soft: rgba(255, 255, 255, 0.55);
-  --tg-accent: #0098ea;
-  --tg-accent-hover: #007fd4;
-  --tg-accent-rgb: 0, 152, 234;
-  --tg-gold: #cfa372;
-  --tg-gold-soft: #f3d8b7;
-  --tg-shadow: 0 10px 30px rgba(0, 74, 152, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  --tg-bar-fade: rgba(0, 152, 234, 0.25);
+  --tg-bg: #f2f2f5;
+  --tg-header-bg: rgba(255, 255, 255, 0.52);
+  --tg-card: rgba(255, 255, 255, 0.64);
+  --tg-card-alt: rgba(255, 255, 255, 0.48);
+  --tg-surface-muted: rgba(255, 255, 255, 0.44);
+  --tg-text: #09090b;
+  --tg-text-secondary: #27272a;
+  --tg-muted: #52525b;
+  --tg-border: rgba(255, 255, 255, 0.85);
+  --tg-border-soft: rgba(24, 24, 27, 0.09);
+  --tg-accent: #18181b;
+  --tg-accent-hover: #27272a;
+  --tg-accent-rgb: 24, 24, 27;
+  --tg-shadow: 0 12px 34px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 0 0 1px rgba(24, 24, 27, 0.05);
+  --tg-bar-fade: rgba(242, 242, 245, 0.72);
 }
 
 :root[data-theme="dark"] {
-  --tg-bg: #051326;
-  --tg-header-bg: rgba(8, 24, 46, 0.64);
-  --tg-card: rgba(11, 30, 56, 0.68);
-  --tg-card-alt: rgba(15, 38, 70, 0.62);
-  --tg-surface-muted: rgba(19, 46, 82, 0.66);
-  --tg-text: #f0f7ff;
-  --tg-text-secondary: #cbdcf0;
-  --tg-muted: #8fb4d9;
-  --tg-border: rgba(140, 210, 255, 0.24);
-  --tg-border-soft: rgba(140, 210, 255, 0.14);
-  --tg-accent: #0ea5e9;
-  --tg-accent-hover: #38bdf8;
-  --tg-accent-rgb: 14, 165, 233;
-  --tg-gold: #cfa372;
-  --tg-gold-soft: #e6be92;
-  --tg-shadow: 0 10px 30px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  --tg-bar-fade: rgba(5, 19, 38, 0.72);
+  --tg-bg: #09090b;
+  --tg-header-bg: rgba(22, 22, 26, 0.56);
+  --tg-card: rgba(28, 28, 32, 0.58);
+  --tg-card-alt: rgba(36, 36, 42, 0.48);
+  --tg-surface-muted: rgba(255, 255, 255, 0.08);
+  --tg-text: #fafafa;
+  --tg-text-secondary: #d4d4d8;
+  --tg-muted: #a1a1aa;
+  --tg-border: rgba(255, 255, 255, 0.16);
+  --tg-border-soft: rgba(255, 255, 255, 0.1);
+  --tg-accent: #18181b;
+  --tg-accent-hover: #3f3f46;
+  --tg-accent-rgb: 255, 255, 255;
+  --tg-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --tg-bar-fade: rgba(9, 9, 11, 0.72);
 }
 
 * {
@@ -50,13 +46,13 @@ body {
   font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--tg-bg);
   background-image:
-    radial-gradient(rgba(255, 255, 255, 0.24) 1px, transparent 1px),
-    radial-gradient(circle at 86% 12%, rgba(255, 255, 255, 0.34), transparent 46%),
+    radial-gradient(rgba(0, 0, 0, 0.055) 1px, transparent 1px),
+    radial-gradient(circle at 82% 10%, rgba(255, 255, 255, 0.85), transparent 50%),
     linear-gradient(
-      128deg,
-      color-mix(in srgb, var(--tg-accent) 92%, #0058e6 8%) 0%,
-      var(--tg-accent) 46%,
-      color-mix(in srgb, var(--tg-accent) 40%, #37ecff 60%) 100%
+      145deg,
+      #fafafa 0%,
+      #ececef 48%,
+      #e2e2e7 100%
     );
   background-size: 22px 22px, 100% 100%, 100% 100%;
   background-attachment: fixed;
@@ -68,15 +64,15 @@ body {
 }
 
 :root[data-theme="dark"] body {
-  background-color: #041021;
+  background-color: #09090b;
   background-image:
-    radial-gradient(rgba(148, 218, 255, 0.14) 1px, transparent 1px),
-    radial-gradient(circle at 82% 14%, rgba(var(--tg-accent-rgb), 0.3), transparent 48%),
+    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    radial-gradient(circle at 80% 12%, rgba(255, 255, 255, 0.08), transparent 46%),
     linear-gradient(
-      135deg,
-      #041021 0%,
-      color-mix(in srgb, var(--tg-accent) 26%, #071b36 74%) 55%,
-      color-mix(in srgb, var(--tg-accent) 34%, #082849 66%) 100%
+      145deg,
+      #050507 0%,
+      #111115 55%,
+      #18181d 100%
     );
   background-size: 22px 22px, 100% 100%, 100% 100%;
   background-attachment: fixed;
@@ -92,18 +88,22 @@ h1, h2, h3, .font-display {
 
 .app-header {
   background-color: var(--tg-header-bg);
-  border-bottom-color: var(--tg-border);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  box-shadow: 0 8px 28px rgba(0, 74, 152, 0.12), inset 0 -1px 0 rgba(255, 255, 255, 0.45);
+  border-bottom-color: var(--tg-border-soft);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.6);
   transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+:root[data-theme="dark"] .app-header {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .surface-card {
   background-color: var(--tg-card);
   border-color: var(--tg-border);
-  backdrop-filter: blur(22px) saturate(185%);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
   box-shadow: var(--tg-shadow);
   transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -111,19 +111,37 @@ h1, h2, h3, .font-display {
 .surface-card-alt {
   background-color: var(--tg-card-alt);
   border-color: var(--tg-border-soft);
-  backdrop-filter: blur(16px) saturate(175%);
-  -webkit-backdrop-filter: blur(16px) saturate(175%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
   transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
+:root[data-theme="dark"] .surface-card-alt {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Apple iOS / macOS Frosted Translucent Glass Button Surface */
 .surface-muted {
   background-color: var(--tg-surface-muted);
   border-color: var(--tg-border-soft);
-  backdrop-filter: blur(14px) saturate(170%);
-  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
   color: var(--tg-text);
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 10px rgba(0, 0, 0, 0.04);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.surface-muted:hover {
+  background-color: rgba(255, 255, 255, 0.74);
+}
+
+:root[data-theme="dark"] .surface-muted {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(0, 0, 0, 0.24);
+}
+
+:root[data-theme="dark"] .surface-muted:hover {
+  background-color: rgba(255, 255, 255, 0.16);
 }
 
 .text-main {
@@ -146,45 +164,78 @@ h1, h2, h3, .font-display {
   border-color: var(--tg-border-soft);
 }
 
+/* Primary Translucent Apple-Style Obsidian Glass Fill */
 .accent-fill {
-  background-color: var(--tg-accent);
+  background-color: color-mix(in srgb, var(--tg-accent) 84%, transparent);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px rgba(0, 0, 0, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   color: #ffffff;
 }
 
 .accent-fill:hover {
-  background-color: var(--tg-accent-hover);
+  background-color: color-mix(in srgb, var(--tg-accent-hover) 90%, transparent);
+}
+
+:root[data-theme="dark"] .accent-fill {
+  background-color: color-mix(in srgb, var(--tg-accent) 55%, rgba(82, 82, 91, 0.82));
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 8px 24px rgba(0, 0, 0, 0.38);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .accent-fill:hover {
+  background-color: color-mix(in srgb, var(--tg-accent-hover) 62%, rgba(113, 113, 122, 0.88));
 }
 
 .accent-text {
-  color: color-mix(in srgb, var(--tg-accent) 88%, #04254d 12%);
+  color: color-mix(in srgb, var(--tg-accent) 90%, #09090b 10%);
 }
 
 :root[data-theme="dark"] .accent-text {
-  color: color-mix(in srgb, var(--tg-accent) 45%, #ffffff 55%);
+  color: color-mix(in srgb, var(--tg-accent) 22%, #f4f4f5 78%);
 }
 
 .accent-soft-bg {
-  background-color: rgba(var(--tg-accent-rgb), 0.14);
+  background-color: rgba(24, 24, 27, 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+:root[data-theme="dark"] .accent-soft-bg {
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .accent-soft-border {
-  border-color: rgba(var(--tg-accent-rgb), 0.34);
+  border-color: rgba(24, 24, 27, 0.16);
+}
+
+:root[data-theme="dark"] .accent-soft-border {
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .floating-cart-gradient {
-  background: linear-gradient(to top, rgba(0, 120, 212, 0.22) 20%, transparent 100%);
+  background: linear-gradient(to top, rgba(228, 228, 231, 0.72) 20%, transparent 100%);
+}
+
+:root[data-theme="dark"] .floating-cart-gradient {
+  background: linear-gradient(to top, rgba(9, 9, 11, 0.82) 20%, transparent 100%);
 }
 
 .app-input {
-  background-color: rgba(255, 255, 255, 0.72);
+  background-color: rgba(255, 255, 255, 0.56);
   color: var(--tg-text);
-  border-color: var(--tg-border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(24, 24, 27, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 :root[data-theme="dark"] .app-input {
-  background-color: var(--tg-surface-muted);
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .app-input::placeholder {
@@ -192,13 +243,14 @@ h1, h2, h3, .font-display {
 }
 
 .app-input:focus {
-  background-color: rgba(255, 255, 255, 0.9);
-  border-color: var(--tg-accent);
+  background-color: rgba(255, 255, 255, 0.88);
+  border-color: #18181b;
   outline: none;
 }
 
 :root[data-theme="dark"] .app-input:focus {
-  background-color: var(--tg-card);
+  background-color: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.42);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -210,15 +262,14 @@ h1, h2, h3, .font-display {
   scrollbar-width: none;
 }
 
-/* Gentle breathing glow for interactive clickable buttons */
 @keyframes glowBreathe {
   0%, 100% {
-    opacity: 0.22;
-    transform: scale(0.98);
+    opacity: 0.16;
+    transform: scale(0.985);
   }
   50% {
-    opacity: 0.68;
-    transform: scale(1.03);
+    opacity: 0.42;
+    transform: scale(1.02);
   }
 }
 
@@ -231,32 +282,31 @@ h1, h2, h3, .font-display {
 .glow-btn::after {
   content: '';
   position: absolute;
-  inset: -3px;
+  inset: -2px;
   border-radius: inherit;
   background: radial-gradient(
     circle,
-    rgba(var(--tg-accent-rgb), 0.55) 0%,
-    rgba(var(--tg-accent-rgb), 0.14) 65%,
+    rgba(var(--tg-accent-rgb), 0.26) 0%,
+    rgba(var(--tg-accent-rgb), 0.06) 65%,
     transparent 100%
   );
   filter: blur(7px);
   z-index: -1;
-  opacity: 0.25;
+  opacity: 0.18;
   pointer-events: none;
-  animation: glowBreathe 3.2s ease-in-out infinite;
+  animation: glowBreathe 3.6s ease-in-out infinite;
 }
 
 .glow-btn:hover::after,
 .glow-btn:focus-visible::after {
-  opacity: 0.85;
-  animation-duration: 1.6s;
+  opacity: 0.55;
+  animation-duration: 1.8s;
 }
 
 .glow-btn:active {
   transform: scale(0.97);
 }
 
-/* Smooth continuous gliding conveyor for first-row products */
 @keyframes slideConveyor {
   0% {
     transform: translate3d(0, 0, 0);

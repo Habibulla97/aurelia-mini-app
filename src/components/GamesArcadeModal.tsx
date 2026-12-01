@@ -69,7 +69,7 @@ const GAMES_CATALOG = [
     title: 'Xotira (Memory)',
     meta: 'Juft topish · 4×4',
     description:
-      'Kartalarni ochib bir xil o‘simlik va ramzlar juftini imkon qadar kam urinishda toping.',
+      'Kartalarni ochib bir xil ramz va shakllar juftini imkon qadar kam urinishda toping.',
     Icon: Brain,
     accent: 'from-rose-500/25 to-pink-500/20 border-rose-400/35 text-rose-300',
     featured: false,

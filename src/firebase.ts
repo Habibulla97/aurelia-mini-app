@@ -7,7 +7,19 @@ const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
+googleProvider.addScope('https://www.googleapis.com/auth/spreadsheets');
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+// In-memory only Google Sheets OAuth access token (never persisted to web storage)
+let sheetsAccessToken: string | null = null;
+
+export function setSheetsAccessToken(token: string | null): void {
+  sheetsAccessToken = token && token.trim() ? token.trim() : null;
+}
+
+export function getSheetsAccessToken(): string | null {
+  return sheetsAccessToken;
+}
 
 export enum OperationType {
   CREATE = 'create',

@@ -1,7 +1,7 @@
 import { LangCode, Product } from './types';
 
 const I18N_RAW = `
-Xonaki gullar, tuvaklar va gruntlar • Mini Katalog|Комнатные цветы, горшки и грунт • Мини-каталог|Houseplants, pots & soil • Mini catalog
+Aurelia • Universal Mini Katalog|Aurelia • Универсальный мини-каталог|Aurelia • Universal mini catalog
 Telegram Mini App • Toshkent bo‘ylab yetkazish|Telegram Mini App • Доставка по Ташкенту|Telegram Mini App • Delivery across Tashkent
 Telegram Mini App • Xitoy tovarlari|Telegram Mini App • Товары из Китая|Telegram Mini App • China goods
 Saralangan mahsulotlar|Отобранные товары|Selected products
@@ -11,21 +11,20 @@ Kun|День|Day
 Til|Язык|Language
 Buyurtmalar|Заказы|Orders
 Aloqa|Связь|Contact
-O‘simliklar|Растения|Plants
+Asosiy katalog|Основной каталог|Main catalog
+Katalog|Каталог|Catalog
 Xitoy tovarlari|Товары из Китая|China goods
 Media va Saytlar|Медиа и Сайты|Media & Sites
 Barchasi|Все|All
 Faol|Активные|Active
 Bekor qilingan|Отменённые|Cancelled
-Xonaki gullar|Комнатные цветы|Houseplants
-Katta o‘simliklar|Крупные растения|Large plants
 Barcha mahsulotlar|Все товары|All products
-TOSHKENT BO‘YLAB YETKAZIB BERISH|ДОСТАВКА ПО ТАШКЕНТУ|DELIVERY ACROSS TASHKENT
-Salqin ob-havoda o‘simliklar maxsus himoya qadog‘ida yuboriladi. Gul + tuvak komplektini qulay tanlang.|В холодную погоду растения отправляются в защитной упаковке. Выбирайте цветок + горшок комплектом.|In cold weather plants ship in protective packaging. Choose a plant + pot bundle.
+AURELIA · UNIVERSAL KATALOG|AURELIA · УНИВЕРСАЛЬНЫЙ КАТАЛОГ|AURELIA · UNIVERSAL CATALOG
+Saralangan mahsulotlar, minimalistik dizayn va Toshkent bo‘ylab qulay yetkazib berish.|Отборные товары, минималистичный дизайн и удобная доставка по Ташкенту.|Curated products, minimalist design and fast delivery across Tashkent.
 XITOY TOVARLARI|ТОВАРЫ ИЗ КИТАЯ|CHINA GOODS
-Xitoydan keltirilgan kiyim, poyabzal va aksessuarlar. Savat va buyurtma bir xil tartibda ishlaydi.|Одежда, обувь и аксессуары из Китая. Корзина и заказ работают так же.|Clothing, shoes and accessories from China. Cart and checkout work the same way.
-Monstera, zamiokulkas, tuvak yoki grunt izlash...|Монстера, замиокулькас, горшок или грунт...|Monstera, ZZ plant, pot or soil...
-Kiyim, krasovka, aksessuar yoki model izlash...|Одежда, кроссовки, аксессуары или модель...|Clothes, sneakers, accessories or model...
+Telegram orqali AI tahlil, Google Sheets sinxronizatsiyasi va tezkor buyurtma.|AI-анализ из Telegram, синхронизация с Google Sheets и быстрый заказ.|AI parsing from Telegram, Google Sheets sync and fast checkout.
+Mahsulot nomi, kategoriya yoki model izlash...|Поиск по названию, категории или модели...|Search product name, category or model...
+Kiyim, poyabzal, gadjet yoki model izlash...|Одежда, обувь, гаджет или модель...|Clothes, shoes, gadget or model...
 Filterni tiklash|Сбросить фильтр|Reset filter
 Mos mahsulot topilmadi|Ничего не найдено|No products found
 Boshqa kalit so‘z bilan qidirib ko‘ring yoki barcha kategoriyalarni ko‘rsating.|Попробуйте другое слово или покажите все категории.|Try another keyword or show all categories.
@@ -37,19 +36,17 @@ Tugagan|Нет в наличии|Sold out
 + Savat|+ В корзину|+ Add
 + Qo‘shish|+ Добавить|+ Add
 Eslatma:|Примечание:|Note:
-Komplekt taklifi|Комплект|Bundle offer
-+ Tuvak|+ Горшок|+ Pot
 Hozircha tugagan|Временно нет|Out of stock
-Buyurtma berishdan oldin o‘lcham va modelni tekshirib oling.|Перед заказом проверьте размер и модель.|Check the size and model before ordering.
-O‘simlikni harorat keskin o‘zgarishidan asrang va tuproq namligini nazorat qiling.|Берегите растение от резких перепадов температуры и следите за влажностью почвы.|Protect the plant from sudden temperature changes and keep the soil moist.
+Buyurtma berishdan oldin o‘lcham, rang va modelni tekshirib oling.|Перед заказом проверьте размер, цвет и модель.|Check size, color and model before ordering.
+Sifatli va saralangan mahsulot. Toshkent bo‘ylab tezkor yetkazib berish mavjud.|Качественный и отборный товар. Доставка по Ташкенту.|Quality curated product. Fast delivery across Tashkent.
 Saralangan mahsulot. Toshkent bo‘ylab yetkazib berish mavjud.|Отборный товар. Доставка по Ташкенту.|Selected product. Delivery across Tashkent available.
 Standart|Стандарт|Standard
 Savat va buyurtma|Корзина и заказ|Cart & order
 Qo‘shimcha takliflar|Дополнительно|Extras
-Issiq qishki qadoqlash|Тёплая зимняя упаковка|Warm winter packaging
-Salqin havoda buyurtmani himoyalovchi qo‘shimcha qadoq|Дополнительная упаковка для защиты заказа на холоде|Extra packaging that protects your order in the cold
-Maxsus grunt (10 L) + o‘g‘it|Специальный грунт (10 л) + удобрение|Special soil (10 L) + fertilizer
-Ildiz rivoji va yashil barglar uchun ozuqali tuproq|Питательный грунт для роста корней и зелёной листвы|Nutrient-rich soil for root growth and lush leaves
+Maxsus sovg‘a qadog‘i|Специальная подарочная упаковка|Minimalist gift packaging
+Buyurtma uchun minimalist himoya va sovg‘a qadog‘i|Минималистичная защитная и подарочная упаковка|Minimalist protective gift packaging for your order
+Qo‘shimcha himoya + kafolat qadog‘i|Усиленная защита + гарантия упаковки|Extra protective + warranty packaging
+Yetkazishda maksimal xavfsizlik uchun mustahkam qadoq|Усиленная упаковка для максимальной сохранности при доставке|Reinforced packaging for maximum safety during delivery
 Yetkazib berish|Доставка|Delivery
 Toshkent kuryer yetkazish|Курьер по Ташкенту|Courier in Tashkent
 Himoya qadog‘ida • kelishilgan vaqtda|В защитной упаковке • в согласованное время|Protective packaging • at an agreed time

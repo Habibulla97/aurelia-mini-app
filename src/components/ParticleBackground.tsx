@@ -15,17 +15,7 @@ interface Particle {
   r: number;
   alpha: number;
   phase: number;
-  isGold: boolean;
-}
-
-function hexToRgb(hex: string): [number, number, number] {
-  const clean = hex.replace('#', '');
-  if (clean.length !== 6) return [13, 53, 49];
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return [13, 53, 49];
-  return [r, g, b];
+  isBright: boolean;
 }
 
 export function ParticleBackground({ accentColor, themeMode, enabled }: ParticleBackgroundProps) {
@@ -61,27 +51,26 @@ export function ParticleBackground({ accentColor, themeMode, enabled }: Particle
     resize();
     window.addEventListener('resize', resize);
 
-    const count = width < 640 ? 34 : 54;
+    const count = width < 640 ? 28 : 44;
     const particles: Particle[] = Array.from({ length: count }, (_, idx) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.36,
-      vy: -0.15 - Math.random() * 0.32,
-      r: 1.6 + Math.random() * 3.1,
-      alpha: 0.25 + Math.random() * 0.5,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: -0.12 - Math.random() * 0.28,
+      r: 1.4 + Math.random() * 2.4,
+      alpha: 0.18 + Math.random() * 0.36,
       phase: Math.random() * Math.PI * 2,
-      isGold: idx % 4 === 0,
+      isBright: idx % 3 === 0,
     }));
 
-    const [ar, ag, ab] = hexToRgb(accentColor);
-    const linkMaxDist = width < 640 ? 95 : 125;
+    const linkMaxDist = width < 640 ? 90 : 120;
 
     const render = (time: number) => {
       ctx.clearRect(0, 0, width, height);
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
-        p.x += p.vx + Math.sin(time * 0.0006 + p.phase) * 0.14;
+        p.x += p.vx + Math.sin(time * 0.0006 + p.phase) * 0.12;
         p.y += p.vy;
 
         if (p.y < -16) {
@@ -91,14 +80,17 @@ export function ParticleBackground({ accentColor, themeMode, enabled }: Particle
         if (p.x < -16) p.x = width + 16;
         if (p.x > width + 16) p.x = -16;
 
-        const twinkle = 0.55 + 0.45 * Math.sin(time * 0.0022 + p.phase);
-        const alpha = p.alpha * twinkle * (themeMode === 'dark' ? 0.85 : 0.78);
+        const twinkle = 0.55 + 0.45 * Math.sin(time * 0.002 + p.phase);
+        const alpha = p.alpha * twinkle * (themeMode === 'dark' ? 0.72 : 0.6);
 
-        const colorStr = p.isGold
-          ? `rgba(255, 244, 214, ${alpha})`
-          : themeMode === 'dark'
-            ? `rgba(${Math.min(255, ar + 85)}, ${Math.min(255, ag + 85)}, ${Math.min(255, ab + 85)}, ${alpha})`
-            : `rgba(255, 255, 255, ${alpha})`;
+        const colorStr =
+          themeMode === 'dark'
+            ? p.isBright
+              ? `rgba(255, 255, 255, ${alpha})`
+              : `rgba(161, 161, 170, ${alpha})`
+            : p.isBright
+              ? `rgba(24, 24, 27, ${alpha * 0.65})`
+              : `rgba(113, 113, 122, ${alpha * 0.55})`;
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -112,15 +104,15 @@ export function ParticleBackground({ accentColor, themeMode, enabled }: Particle
           const distSq = dx * dx + dy * dy;
           if (distSq < linkMaxDist * linkMaxDist) {
             const dist = Math.sqrt(distSq);
-            const lineAlpha = (1 - dist / linkMaxDist) * (themeMode === 'dark' ? 0.16 : 0.22);
+            const lineAlpha = (1 - dist / linkMaxDist) * (themeMode === 'dark' ? 0.14 : 0.1);
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
             ctx.strokeStyle =
               themeMode === 'dark'
-                ? `rgba(${Math.min(255, ar + 90)}, ${Math.min(255, ag + 90)}, ${Math.min(255, ab + 90)}, ${lineAlpha})`
-                : `rgba(255, 255, 255, ${lineAlpha})`;
-            ctx.lineWidth = 0.85;
+                ? `rgba(244, 244, 245, ${lineAlpha})`
+                : `rgba(24, 24, 27, ${lineAlpha})`;
+            ctx.lineWidth = 0.75;
             ctx.stroke();
           }
         }

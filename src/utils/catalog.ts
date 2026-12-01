@@ -24,8 +24,8 @@ export const STORAGE_KEYS = {
   CACHED_CHINA_PRODUCTS: 'xonaki_gullar_china_sheet_cache_v1',
   ADMIN_UNLOCKED: 'xonaki_gullar_admin_unlocked_v1',
   ACTIVE_TAB: 'xonaki_gullar_active_tab_v1',
-  THEME_MODE: 'aurelia_theme_v3',
-  ACCENT_COLOR: 'aurelia_accent_v3',
+  THEME_MODE: 'aurelia_theme_v4',
+  ACCENT_COLOR: 'aurelia_accent_v4',
   PARTICLES_ENABLED: 'xonaki_gullar_particles_v1',
   LANG: 'xonaki_lang',
   MEDIA_LINKS: 'aurelia_media_links_v1',
@@ -40,8 +40,8 @@ export const ORDER_STATUSES: {
   {
     id: 'Yangi',
     label: 'Yangi',
-    lightBadge: 'bg-sky-500/15 text-sky-700 border-sky-500/30',
-    darkBadge: 'bg-sky-500/20 text-sky-300 border-sky-400/30',
+    lightBadge: 'bg-zinc-900/10 text-zinc-900 border-zinc-900/20',
+    darkBadge: 'bg-white/15 text-zinc-100 border-white/25',
   },
   {
     id: 'Tasdiqlandi',
@@ -58,8 +58,8 @@ export const ORDER_STATUSES: {
   {
     id: 'Yakunlandi',
     label: 'Yakunlandi',
-    lightBadge: 'bg-teal-600/15 text-teal-800 border-teal-600/30',
-    darkBadge: 'bg-teal-400/20 text-teal-300 border-teal-400/30',
+    lightBadge: 'bg-zinc-600/15 text-zinc-800 border-zinc-600/30',
+    darkBadge: 'bg-zinc-400/20 text-zinc-200 border-zinc-400/30',
   },
   {
     id: 'Bekor qilindi',
@@ -71,18 +71,18 @@ export const ORDER_STATUSES: {
 
 export const UPSELL_ADDONS: AddonItem[] = [
   {
-    id: 'winter-thermal-pack',
-    name: 'Issiq qishki qadoqlash',
-    subtitle: 'Salqin havoda buyurtmani himoyalovchi qo‘shimcha qadoq',
+    id: 'gift-box-pack',
+    name: 'Maxsus sovg‘a qadog‘i',
+    subtitle: 'Buyurtma uchun minimalist himoya va sovg‘a qadog‘i',
     price: 25000,
-    emoji: '🧥',
+    emoji: '🎁',
   },
   {
-    id: 'universal-soil',
-    name: 'Maxsus grunt (10 L) + o‘g‘it',
-    subtitle: 'Ildiz rivoji va yashil barglar uchun ozuqali tuproq',
-    price: 48000,
-    emoji: '🌱',
+    id: 'express-shield-pack',
+    name: 'Qo‘shimcha himoya + kafolat qadog‘i',
+    subtitle: 'Yetkazishda maksimal xavfsizlik uchun mustahkam qadoq',
+    price: 35000,
+    emoji: '🛡️',
   },
 ];
 
@@ -108,12 +108,12 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
 ];
 
 export const PRESET_COLORS = [
-  { name: 'Yorqin Moviy', hex: '#0098ea' },
-  { name: 'Osmon Feruza', hex: '#0891b2' },
-  { name: 'Zumrad', hex: '#059669' },
-  { name: 'Safir Ko‘k', hex: '#2563eb' },
-  { name: 'Binafsha', hex: '#7c3aed' },
-  { name: 'Oltin Qahrabo', hex: '#d97706' },
+  { name: 'Obsidian Qora', hex: '#18181b' },
+  { name: 'Grafit', hex: '#27272a' },
+  { name: 'To‘q Seriy', hex: '#3f3f46' },
+  { name: 'Po‘lat Seriy', hex: '#52525b' },
+  { name: 'Kumush Seriy', hex: '#71717a' },
+  { name: 'Kulrang Slate', hex: '#334155' },
 ];
 
 export function formatNowUz(): string {
@@ -241,7 +241,7 @@ export function mapCSVToProducts(csvText: string, tabKey: CatalogTab): Product[]
 
     const rawId = iId !== -1 ? (cols[iId] || '').trim() : '';
     const rawCat = (cols[iCat] || '').trim();
-    const catId = normalizeCategoryId(rawCat, tabKey === 'china' ? 'xitoy_tovarlar' : 'xonaki_gullar');
+    const catId = normalizeCategoryId(rawCat, tabKey === 'china' ? 'xitoy_tovarlar' : 'asosiy_katalog');
     const price = parsePriceNumber(cols[iPrice] || '');
     if (!price) continue;
     const size = (cols[iSize] || 'Standart').trim();
@@ -262,11 +262,11 @@ export function mapCSVToProducts(csvText: string, tabKey: CatalogTab): Product[]
     if (mapped.some((m) => m.id === safeId)) safeId += '_' + r;
 
     const hint = `${rawCat} ${name}`.toLowerCase();
-    const artKey: Product['artKey'] = /grunt|tuproq|soil/.test(hint)
+    const artKey: Product['artKey'] = /qadoq|box|pack/.test(hint)
       ? 'soil'
-      : /tuvak|pot/.test(hint)
+      : /aksessuar|soat|sumka/.test(hint)
         ? 'pot'
-        : /katta|fikus|ficus/.test(hint)
+        : /katta|pro|max/.test(hint)
           ? 'fikus'
           : 'monstera';
 
@@ -275,14 +275,14 @@ export function mapCSVToProducts(csvText: string, tabKey: CatalogTab): Product[]
       storeTab: tabKey,
       name,
       category: catId,
-      categoryLabel: rawCat || (tabKey === 'china' ? 'Xitoy tovarlari' : 'Xonaki gullar'),
+      categoryLabel: rawCat || (tabKey === 'china' ? 'Xitoy tovarlari' : 'Asosiy katalog'),
       size,
       price,
       stockText,
       imageUrl,
       artKey,
-      light: 'Yorqin tarqoq yorug‘lik',
-      watering: 'Parvarishga mos',
+      light: '',
+      watering: '',
       inStock: !/tugagan|yo‘q|yo'q|yoq|sold|нет/i.test(stockText),
       description,
       tr: {
@@ -291,8 +291,8 @@ export function mapCSVToProducts(csvText: string, tabKey: CatalogTab): Product[]
       },
       careTip:
         tabKey === 'china'
-          ? 'Buyurtma berishdan oldin o‘lcham va modelni tekshirib oling.'
-          : 'O‘simlikni harorat keskin o‘zgarishidan asrang va tuproq namligini nazorat qiling.',
+          ? 'Buyurtma berishdan oldin o‘lcham, rang va modelni tekshirib oling.'
+          : 'Sifatli va saralangan mahsulot. Toshkent bo‘ylab tezkor yetkazib berish mavjud.',
     });
   }
   return mapped;
@@ -370,7 +370,7 @@ export function normalizeStoredOrders(rawOrders: unknown): OrderRecord[] {
           ];
 
     return {
-      orderId: ord.orderId || `XG-${Date.now()}`,
+      orderId: ord.orderId || `AU-${Date.now()}`,
       status,
       createdAt: ord.createdAt || formatNowUz(),
       updatedAt: ord.updatedAt || ord.createdAt || formatNowUz(),

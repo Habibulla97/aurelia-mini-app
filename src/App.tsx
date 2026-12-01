@@ -1,4 +1,4 @@
-import { User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import { GoogleAuthProvider, User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import {
   collection,
   deleteDoc,
@@ -13,6 +13,7 @@ import {
 import {
   Bot,
   Globe,
+  LayoutGrid,
   MessageCircle,
   Moon,
   Palette,
@@ -20,7 +21,6 @@ import {
   Search,
   ShoppingBag,
   Sparkles,
-  Sprout,
   Sun,
   Table2,
   Trash2,
@@ -46,7 +46,14 @@ import { ProductDetailModal } from './components/ProductDetailModal';
 import { SlidingProductRow } from './components/SlidingProductRow';
 import { TelegramImportModal } from './components/TelegramImportModal';
 import { ThemeCustomizerModal } from './components/ThemeCustomizerModal';
-import { auth, db, googleProvider, handleFirestoreError, OperationType } from './firebase';
+import {
+  auth,
+  db,
+  googleProvider,
+  handleFirestoreError,
+  OperationType,
+  setSheetsAccessToken,
+} from './firebase';
 import {
   formatUZS,
   getProductCategoryLabel,
@@ -136,11 +143,11 @@ function isUrlAdminParam(): boolean {
 
 function hexToRgbTuple(hex: string): string {
   const clean = hex.replace('#', '');
-  if (clean.length !== 6) return '0, 152, 234';
+  if (clean.length !== 6) return '24, 24, 27';
   const r = parseInt(clean.slice(0, 2), 16);
   const g = parseInt(clean.slice(2, 4), 16);
   const b = parseInt(clean.slice(4, 6), 16);
-  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return '0, 152, 234';
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return '24, 24, 27';
   return `${r}, ${g}, ${b}`;
 }
 
@@ -162,8 +169,8 @@ export default function App() {
   });
 
   const [accentColor, setAccentColor] = useState<string>(() => {
-    const saved = loadStr(STORAGE_KEYS.ACCENT_COLOR, '#0098ea');
-    return /^#[0-9a-fA-F]{6}$/.test(saved) ? saved : '#0098ea';
+    const saved = loadStr(STORAGE_KEYS.ACCENT_COLOR, '#18181b');
+    return /^#[0-9a-fA-F]{6}$/.test(saved) ? saved : '#18181b';
   });
 
   const [particlesEnabled, setParticlesEnabled] = useState<boolean>(() => {
@@ -240,6 +247,8 @@ export default function App() {
   // Firebase Auth state
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const isAdminGoogle =
+    Boolean(user?.emailVerified) && user?.email === 'hamdamovhabibulla@gmail.com';
 
   // Modals & Toast
   const [detailProduct, setDetailProduct] = useState<Product | null>(null);
@@ -299,8 +308,8 @@ export default function App() {
     try {
       const webApp = window.Telegram?.WebApp;
       if (webApp) {
-        webApp.setHeaderColor?.(themeMode === 'dark' ? '#041021' : '#0098ea');
-        webApp.setBackgroundColor?.(themeMode === 'dark' ? '#041021' : '#0098ea');
+        webApp.setHeaderColor?.(themeMode === 'dark' ? '#09090b' : '#f2f2f5');
+        webApp.setBackgroundColor?.(themeMode === 'dark' ? '#09090b' : '#f2f2f5');
       }
     } catch {
       // ignore
@@ -410,7 +419,10 @@ export default function App() {
 
   // Live subscription to Telegram-imported China products in Firestore
   useEffect(() => {
-    const q = query(collection(db, 'chinaProducts'), where('inStock', 'in', [true, false]));
+    if (!authReady) return;
+    const q = isAdminGoogle
+      ? query(collection(db, 'chinaProducts'))
+      : query(collection(db, 'chinaProducts'), where('inStock', '==', true));
     const unsub = onSnapshot(
       q,
       (snap) => {
@@ -458,7 +470,7 @@ export default function App() {
       }
     );
     return () => unsub();
-  }, []);
+  }, [authReady, isAdminGoogle]);
 
   // Persist cart & customer
   useEffect(() => {
@@ -614,7 +626,7 @@ export default function App() {
       DELIVERY_OPTIONS.find((d) => d.id === deliveryType) || DELIVERY_OPTIONS[0];
     const now = new Date();
     const createdAt = formatNowUz();
-    const orderId = `XG-${now.getFullYear().toString().slice(-2)}${String(
+    const orderId = `AU-${now.getFullYear().toString().slice(-2)}${String(
       now.getMonth() + 1
     ).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.floor(
       1000 + Math.random() * 9000
@@ -691,6 +703,10 @@ export default function App() {
   const handleSignInWithGoogle = async (): Promise<boolean> => {
     try {
       const result = await signInWithPopup(auth, googleProvider);
+      const credential = GoogleAuthProvider.credentialFromResult(result);
+      if (credential?.accessToken) {
+        setSheetsAccessToken(credential.accessToken);
+      }
       if (result.user.emailVerified) {
         showToast(`Tasdiqlandi: ${result.user.email}`);
         haptic('success');
@@ -713,6 +729,7 @@ export default function App() {
   };
 
   const handleSignOut = async () => {
+    setSheetsAccessToken(null);
     await signOut(auth);
     showToast('Hisobdan chiqildi');
   };
@@ -750,9 +767,6 @@ export default function App() {
     haptic('light');
   };
 
-  const isAdminGoogle =
-    Boolean(user?.emailVerified) && user?.email === 'hamdamovhabibulla@gmail.com';
-
   const handleDeleteChinaProduct = async (productId: string) => {
     if (!isAdminGoogle) return;
     const docPath = `chinaProducts/${productId}`;
@@ -766,10 +780,9 @@ export default function App() {
 
   const activeReceiptOrder = orders.find((o) => o.orderId === receiptOrderId) || null;
   const activeEditOrder = orders.find((o) => o.orderId === editOrderId) || null;
-  const matchingPot = plantsProducts.find((p) => p.category === 'tuvak_grunt') || null;
 
   return (
-    <div className="relative min-h-screen pb-28 selection:bg-emerald-500/20">
+    <div className="relative min-h-screen pb-28 selection:bg-zinc-500/25">
       {/* Ambient Drifting Particle Background */}
       <ParticleBackground
         accentColor={accentColor}
@@ -799,7 +812,7 @@ export default function App() {
                     ? tText('Xitoy tovarlari', lang)
                     : activeTab === 'media'
                       ? tText('Media va Saytlar', lang)
-                      : tText('O‘simliklar', lang)}
+                      : tText('Asosiy katalog', lang)}
                 </p>
               </div>
             </div>
@@ -892,24 +905,24 @@ export default function App() {
             </div>
           </div>
 
-          {/* Storefront Switcher: O'simliklar | Xitoy tovarlari | Media va Saytlar */}
+          {/* Storefront Switcher: Asosiy katalog | Xitoy tovarlari | Media va Saytlar */}
           <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl surface-muted border mb-2.5">
             <button
               type="button"
               onClick={() => switchTab('plants')}
               className={`py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition whitespace-nowrap ${
-                activeTab === 'plants' ? 'glow-btn accent-fill text-white shadow-xs' : 'text-sub'
+                activeTab === 'plants' ? 'glow-btn accent-fill shadow-xs' : 'text-sub'
               }`}
             >
-              <Sprout className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{tText('O‘simliklar', lang)}</span>
+              <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{tText('Asosiy katalog', lang)}</span>
             </button>
 
             <button
               type="button"
               onClick={() => switchTab('china')}
               className={`py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition whitespace-nowrap ${
-                activeTab === 'china' ? 'glow-btn accent-fill text-white shadow-xs' : 'text-sub'
+                activeTab === 'china' ? 'glow-btn accent-fill shadow-xs' : 'text-sub'
               }`}
             >
               <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
@@ -920,7 +933,7 @@ export default function App() {
               type="button"
               onClick={() => switchTab('media')}
               className={`py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition whitespace-nowrap ${
-                activeTab === 'media' ? 'glow-btn accent-fill text-white shadow-xs' : 'text-sub'
+                activeTab === 'media' ? 'glow-btn accent-fill shadow-xs' : 'text-sub'
               }`}
             >
               <Youtube className="w-3.5 h-3.5 shrink-0" />
@@ -939,8 +952,8 @@ export default function App() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={
                     activeTab === 'china'
-                      ? tText('Kiyim, krasovka, aksessuar yoki model izlash...', lang)
-                      : tText('Monstera, zamiokulkas, tuvak yoki grunt izlash...', lang)
+                      ? tText('Kiyim, poyabzal, gadjet yoki model izlash...', lang)
+                      : tText('Mahsulot nomi, kategoriya yoki model izlash...', lang)
                   }
                   className="app-input w-full pl-9 pr-9 py-2 rounded-2xl text-sm border transition"
                 />
@@ -1001,31 +1014,29 @@ export default function App() {
                 <p className="text-[11px] font-bold uppercase tracking-wider accent-text">
                   {activeTab === 'china'
                     ? tText('XITOY TOVARLARI', lang)
-                    : tText('TOSHKENT BO‘YLAB YETKAZIB BERISH', lang)}
+                    : tText('AURELIA · UNIVERSAL KATALOG', lang)}
                 </p>
                 <p className="text-xs leading-snug text-sub">
                   {activeTab === 'china'
                     ? tText(
-                        'Xitoydan keltirilgan kiyim, poyabzal va aksessuarlar. Savat va buyurtma bir xil tartibda ishlaydi.',
+                        'Telegram orqali AI tahlil, Google Sheets sinxronizatsiyasi va tezkor buyurtma.',
                         lang
                       )
                     : tText(
-                        'Salqin ob-havoda o‘simliklar maxsus himoya qadog‘ida yuboriladi. Gul + tuvak komplektini qulay tanlang.',
+                        'Saralangan mahsulotlar, minimalistik dizayn va Toshkent bo‘ylab qulay yetkazib berish.',
                         lang
                       )}
                 </p>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                {activeTab === 'china' && (
-                  <button
-                    type="button"
-                    onClick={() => setTgImportOpen(true)}
-                    className="glow-btn px-3 py-2 rounded-xl accent-fill text-white text-xs font-bold flex items-center gap-1.5 shrink-0 whitespace-nowrap"
-                  >
-                    <Bot className="w-4 h-4" />
-                    <span>TG Import</span>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => setTgImportOpen(true)}
+                  className="glow-btn px-3 py-2 rounded-xl accent-fill text-xs font-bold flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+                >
+                  <Bot className="w-4 h-4" />
+                  <span>TG Import</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => switchTab('media')}
@@ -1053,7 +1064,7 @@ export default function App() {
               <p className="text-xs font-semibold text-main tabular-nums">
                 {activeTab === 'china'
                   ? tText('Xitoy tovarlari', lang)
-                  : tText('O‘simliklar', lang)}{' '}
+                  : tText('Asosiy katalog', lang)}{' '}
                 · {filteredProducts.length} ta
               </p>
               {(selectedCategory !== 'all' || searchQuery) && (
@@ -1221,15 +1232,15 @@ export default function App() {
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="glow-btn w-full py-3 px-4 rounded-2xl accent-fill text-white shadow-lg flex items-center justify-between"
+              className="glow-btn w-full py-3 px-4 rounded-2xl accent-fill shadow-lg flex items-center justify-between"
             >
               <div className="flex items-center gap-2.5">
-                <span className="w-7 h-7 rounded-xl bg-[#cfa372] text-[#0d3531] font-extrabold text-xs flex items-center justify-center tabular-nums">
+                <span className="w-7 h-7 rounded-xl bg-white/90 text-zinc-950 font-extrabold text-xs flex items-center justify-center tabular-nums">
                   {totalCartItems}
                 </span>
                 <span className="text-sm font-semibold">{tText('Savatni ko‘rish', lang)}</span>
               </div>
-              <span className="text-sm font-bold text-[#f3d8b7] tabular-nums">
+              <span className="text-sm font-bold text-zinc-200 tabular-nums">
                 {formatUZS(grandTotal, lang)} →
               </span>
             </button>
@@ -1250,7 +1261,7 @@ export default function App() {
         product={detailProduct}
         lang={lang}
         qtyInCart={detailProduct ? cart[detailProduct.id] || 0 : 0}
-        matchingPot={matchingPot}
+        matchingPot={null}
         onClose={() => setDetailProduct(null)}
         onUpdateQty={updateCartQty}
         onAddProduct={(id) => updateCartQty(id, 1)}
@@ -1481,6 +1492,12 @@ export default function App() {
         onClose={() => setTgImportOpen(false)}
         user={user}
         onSignInGoogle={handleSignInWithGoogle}
+        onRefreshCatalog={async () => {
+          await Promise.all([
+            syncSheet('plants', plantsCsvUrl),
+            syncSheet('china', chinaCsvUrl),
+          ]);
+        }}
         onToast={showToast}
       />
 

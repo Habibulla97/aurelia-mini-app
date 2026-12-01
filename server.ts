@@ -3,101 +3,24 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { GoogleGenAI, Type } from '@google/genai';
+import {
+  extractProductsWithGemini,
+  fetchTelegramContentFromInput,
+  getGeminiClient,
+  InlineImageInput,
+  ParsedCatalogProduct,
+  processTelegramWebhookUpdate,
+  TelegramUpdatePayload,
+} from './lib/telegramAi';
 import { searchYouTubeVideos } from './api/youtube/search';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-app.use(express.json({ limit: '5mb' }));
+app.use(express.json({ limit: '10mb' }));
 
-interface ParsedChinaProduct {
-  name: string;
-  categoryLabel: string;
-  price: number;
-  size: string;
-  stockText: string;
-  description: string;
-  imageUrl: string;
-}
-
-const pendingWebhookProducts: ParsedChinaProduct[] = [];
-
-function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || !apiKey.trim()) return null;
-  return new GoogleGenAI({
-    apiKey: apiKey.trim(),
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
-}
-
-async function extractProductsWithGemini(
-  rawText: string,
-  usdRate = 12800,
-  cnyRate = 1800
-): Promise<ParsedChinaProduct[]> {
-  const ai = getGeminiClient();
-  if (!ai) {
-    throw new Error('GEMINI_API_KEY sozlanmagan.');
-  }
-
-  const response = await ai.models.generateContent({
-    model: 'gemini-4-hydrogen',
-    contents: `Quyidagi Telegram xitoy tovarlari guruhi/kanali xabarlaridan barcha sotiladigan mahsulotlarni ajratib ol va toza O'zbek tilida tartibla.\n\nValyuta kurslari (agar narx $ yoki ¥/yuan bo'lsa so'mga aylantir):\n- 1 USD ($) = ${usdRate} so'm\n- 1 CNY (¥ / yuan) = ${cnyRate} so'm\n- Agar "120 ming" yoki "120k" yozilgan bo'lsa -> 120000.\n- Agar narx umuman ko'rsatilmagan bo'lsa yoki mahsulotga oid bo'lmagan oddiy salomlashuv/reklama xabari bo'lsa, uni ro'yxatga qo'shma.\n\nXabarlar matni:\n${rawText.slice(0, 28000)}`,
-    config: {
-      systemInstruction:
-        'Sen Xitoy tovarlari katalogini avtomatik tuzuvchi ma’lumot tahlilchisisiz. Faqat aniq mahsulot va narxi bor yozuvlarni JSON massiv shaklida qaytar.',
-      responseMimeType: 'application/json',
-      responseSchema: {
-        type: Type.ARRAY,
-        items: {
-          type: Type.OBJECT,
-          properties: {
-            name: { type: Type.STRING, description: 'Mahsulot nomi (qisqa va aniq, max 120 belgi)' },
-            categoryLabel: {
-              type: Type.STRING,
-              description: 'Kategoriya: Kiyimlar, Poyabzal, Sumkalar, Aksessuarlar, Uy-ro‘zg‘or yoki Elektronika',
-            },
-            price: { type: Type.INTEGER, description: 'Narxi so‘mda (butun musbat son)' },
-            size: { type: Type.STRING, description: 'O‘lchami yoki turi (masalan: M-XXL, 38-44, Standart)' },
-            stockText: { type: Type.STRING, description: 'Mavjud yoki Tugagan' },
-            description: { type: Type.STRING, description: 'Qisqa tavsif o‘zbek tilida' },
-            imageUrl: { type: Type.STRING, description: 'Agar matnda rasm URL berilgan bo‘lsa yozing, aks holda bo‘sh satr' },
-          },
-          required: ['name', 'categoryLabel', 'price', 'size', 'stockText', 'description', 'imageUrl'],
-        },
-      },
-    },
-  });
-
-  const jsonStr = (response.text ?? '[]').trim();
-  const parsed = JSON.parse(jsonStr) as unknown;
-  if (!Array.isArray(parsed)) return [];
-
-  return parsed
-    .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object')
-    .map((item) => {
-      const priceNum = Math.round(Number(item.price) || 0);
-      const rawImg = typeof item.imageUrl === 'string' ? item.imageUrl.trim() : '';
-      const safeImg = /^https?:\/\/.+/i.test(rawImg) ? rawImg.slice(0, 500) : '';
-      return {
-        name: String(item.name || '').trim().slice(0, 140),
-        categoryLabel: String(item.categoryLabel || 'Xitoy tovarlari').trim().slice(0, 80) || 'Xitoy tovarlari',
-        price: priceNum,
-        size: String(item.size || 'Standart').trim().slice(0, 64) || 'Standart',
-        stockText: /tugagan/i.test(String(item.stockText || '')) ? 'Tugagan' : 'Mavjud',
-        description: String(item.description || 'Xitoydan keltirilgan sifatli mahsulot.').trim().slice(0, 500),
-        imageUrl: safeImg,
-      };
-    })
-    .filter((p) => p.name.length > 0 && p.price > 0);
-}
+const pendingWebhookProducts: ParsedCatalogProduct[] = [];
 
 app.post('/api/chat', async (req, res) => {
   try {
@@ -124,7 +47,7 @@ app.post('/api/chat', async (req, res) => {
     }
 
     const lang = body.language === 'ru' || body.language === 'en' ? body.language : 'uz';
-    const activeTab = body.activeTab === 'china' ? 'Xitoy tovarlari' : 'O‘simliklar';
+    const activeTab = body.activeTab === 'china' ? 'Xitoy tovarlari' : 'Asosiy katalog';
     const catalogContext =
       typeof body.catalogContext === 'string' ? body.catalogContext.slice(0, 6000) : '';
 
@@ -157,11 +80,11 @@ app.post('/api/chat', async (req, res) => {
           : 'O‘zbek tilida samimiy, aniq va tushunarli javob ber.';
 
     const systemInstruction = [
-      `Siz "Aurelia" (Xonaki Gullar va Xitoy tovarlari) do‘konining aqlli savdo va o‘simlik parvarishi bo‘yicha maslahatchisisiz.`,
+      'Siz "Aurelia" universal savdo platformasining aqlli AI maslahatchisisiz.',
       langInstruction,
       `Hozirgi faol bo‘lim: ${activeTab}.`,
-      `Foydalanuvchiga xonaki gullar parvarishi (yorug‘lik, sug‘orish, tuvak, grunt), sovg‘a tanlash, yetkazib berish (Toshkent kuryer 30 000 so‘m yoki olib ketish bepul) va Xitoy tovarlari bo‘yicha amaliy tavsiyalar bering.`,
-      `Javoblaringizni ixcham, foydali va ro‘yxat shaklida o‘qishga qulay qilib tuzing.`,
+      'Foydalanuvchiga mahsulot tanlash, model va o‘lchamlarni solishtirish, sovg‘a g‘oyalari, to‘lov usullari (Click, Payme, Karta) va yetkazib berish (Toshkent kuryer 30 000 so‘m yoki olib ketish bepul) bo‘yicha amaliy tavsiyalar bering.',
+      'Javoblaringizni ixcham, foydali va o‘qishga qulay qilib tuzing.',
       catalogContext ? `Katalogdagi mavjud mahsulotlar ro‘yxati:\n${catalogContext}` : '',
     ]
       .filter(Boolean)
@@ -170,9 +93,7 @@ app.post('/api/chat', async (req, res) => {
     const response = await ai.models.generateContent({
       model: 'gemini-4-hydrogen',
       contents,
-      config: {
-        systemInstruction,
-      },
+      config: { systemInstruction },
     });
 
     const reply = response.text?.trim();
@@ -193,84 +114,69 @@ app.post('/api/telegram/parse', async (req, res) => {
     const body = req.body as {
       mode?: unknown;
       content?: unknown;
+      imageBase64?: unknown;
+      mimeType?: unknown;
       usdRate?: unknown;
       cnyRate?: unknown;
     };
 
-    const mode = body.mode === 'json' || body.mode === 'channel' ? body.mode : 'text';
+    const mode =
+      body.mode === 'json' || body.mode === 'channel' || body.mode === 'image'
+        ? body.mode
+        : 'text';
     const content = typeof body.content === 'string' ? body.content.trim() : '';
     const usdRate = Math.max(1000, Math.min(100000, Number(body.usdRate) || 12800));
     const cnyRate = Math.max(200, Math.min(20000, Number(body.cnyRate) || 1800));
 
-    if (!content) {
-      res.status(400).json({ ok: false, error: 'Tahlil qilish uchun ma’lumot kiriting.' });
-      return;
-    }
-
     let preparedText = '';
+    const images: InlineImageInput[] = [];
 
-    if (mode === 'channel') {
-      const match = content.match(/(?:https?:\/\/)?(?:t\.me|telegram\.me)\/(?:s\/)?([a-zA-Z0-9_]{3,64})\/?$/i)
-        || content.match(/^@?([a-zA-Z0-9_]{3,64})$/);
-      const handle = match ? match[1] : '';
-      if (!handle || !/^[a-zA-Z0-9_]{3,64}$/.test(handle)) {
+    if (mode === 'image') {
+      const rawBase64 = typeof body.imageBase64 === 'string' ? body.imageBase64.trim() : '';
+      const cleanBase64 = rawBase64.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+      const mimeType =
+        typeof body.mimeType === 'string' && body.mimeType.startsWith('image/')
+          ? body.mimeType
+          : 'image/jpeg';
+
+      if (!cleanBase64 || cleanBase64.length > 7_000_000) {
         res.status(400).json({
           ok: false,
-          error: 'Telegram kanal yoki guruh havolasi noto‘g‘ri.',
+          error: 'Rasm fayli bo‘sh yoki juda katta (maksimal 5 MB skrinshot yuklang).',
         });
         return;
       }
 
-      const tgRes = await fetch(`https://t.me/s/${encodeURIComponent(handle)}`, {
-        headers: { 'User-Agent': 'Mozilla/5.0' },
-      });
-      if (!tgRes.ok) {
-        res.status(502).json({ ok: false, error: `Telegram sahifasi ochilmadi (${tgRes.status}).` });
+      images.push({ mimeType, data: cleanBase64 });
+      preparedText = content;
+    } else if (mode === 'channel') {
+      if (!content) {
+        res.status(400).json({ ok: false, error: 'Telegram kanal yoki post havolasini kiriting.' });
         return;
       }
-      const html = await tgRes.text();
-      const postBlocks = html.match(/<div class="tgme_widget_message_wrap[\s\S]*?(?=<div class="tgme_widget_message_wrap|<\/section>)/g) || [];
-      if (postBlocks.length === 0) {
-        res.status(422).json({
+      const fetched = await fetchTelegramContentFromInput(content);
+      if (fetched.error || (!fetched.preparedText && fetched.images.length === 0)) {
+        res.status(fetched.reason ? 422 : 400).json({
           ok: false,
-          reason: 'not_public_channel',
-          error: `@${handle} ochiq Telegram kanal emas (guruh yoki shaxsiy akkaunt). Eski postlar uchun Telegram Desktop'dan "Export chat history (JSON)" qilib yuklang yoki xabarlarni nusxalab joylang.`,
+          reason: fetched.reason,
+          error: fetched.error || 'Telegramdan ma’lumot olinmadi.',
         });
         return;
       }
-
-      const extractedPosts = postBlocks.slice(-25).map((block) => {
-        const textMatch = block.match(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/);
-        const imgMatch = block.match(/background-image:url\('([^']+)'\)/);
-        const rawMsg = textMatch
-          ? textMatch[1]
-              .replace(/<br\s*\/?>/gi, '\n')
-              .replace(/<[^>]+>/g, ' ')
-              .replace(/&amp;/g, '&')
-              .replace(/&lt;/g, '<')
-              .replace(/&gt;/g, '>')
-              .replace(/&quot;/g, '"')
-              .replace(/&#39;/g, "'")
-              .trim()
-          : '';
-        const imgUrl = imgMatch && /^https?:\/\//i.test(imgMatch[1]) ? imgMatch[1] : '';
-        return rawMsg ? `${rawMsg}${imgUrl ? `\n[Rasm URL: ${imgUrl}]` : ''}` : '';
-      }).filter(Boolean);
-
-      if (extractedPosts.length === 0) {
-        res.status(422).json({
-          ok: false,
-          error: 'Kanal postlaridan matnli mahsulot ma’lumotlari topilmadi.',
-        });
-        return;
-      }
-      preparedText = extractedPosts.join('\n---\n');
+      preparedText = fetched.preparedText;
+      images.push(...fetched.images);
     } else if (mode === 'json') {
+      if (!content) {
+        res.status(400).json({ ok: false, error: 'JSON fayl ma’lumotlarini yuklang.' });
+        return;
+      }
       let parsedJson: { messages?: unknown[] };
       try {
         parsedJson = JSON.parse(content) as { messages?: unknown[] };
       } catch {
-        res.status(400).json({ ok: false, error: 'JSON fayl formati noto‘g‘ri (Telegram result.json bo‘lishi kerak).' });
+        res
+          .status(400)
+          .json({ ok: false, error: 'JSON fayl formati noto‘g‘ri (Telegram result.json bo‘lishi kerak).' });
         return;
       }
       const msgs = Array.isArray(parsedJson.messages) ? parsedJson.messages : [];
@@ -287,9 +193,7 @@ app.post('/api/telegram/parse', async (req, res) => {
             .map((part) => (typeof part === 'string' ? part : (part as { text?: string })?.text || ''))
             .join('');
         } else if (Array.isArray(msgObj.text_entities)) {
-          text = msgObj.text_entities
-            .map((part) => (part as { text?: string })?.text || '')
-            .join('');
+          text = msgObj.text_entities.map((part) => (part as { text?: string })?.text || '').join('');
         }
         const cleaned = text.trim();
         if (cleaned.length >= 8) {
@@ -302,14 +206,35 @@ app.post('/api/telegram/parse', async (req, res) => {
       }
       preparedText = lines.slice(-60).join('\n---\n');
     } else {
-      preparedText = content;
+      if (!content) {
+        res.status(400).json({ ok: false, error: 'Tahlil qilish uchun matn yoki havola kiriting.' });
+        return;
+      }
+      if (/^(?:https?:\/\/)?(?:t\.me|telegram\.me)\//i.test(content)) {
+        const fetched = await fetchTelegramContentFromInput(content);
+        if (fetched.preparedText || fetched.images.length > 0) {
+          preparedText = fetched.preparedText;
+          images.push(...fetched.images);
+        } else {
+          preparedText = content;
+        }
+      } else {
+        preparedText = content;
+      }
     }
 
-    const products = await extractProductsWithGemini(preparedText, usdRate, cnyRate);
+    const products = await extractProductsWithGemini({
+      rawText: preparedText,
+      images,
+      usdRate,
+      cnyRate,
+    });
+
     if (products.length === 0) {
       res.status(422).json({
         ok: false,
-        error: 'Matndan narxli mahsulotlar ajratib olinmadi. Postlarda mahsulot nomi va narxi borligini tekshiring.',
+        error:
+          'Narxli mahsulotlar ajratib olinmadi. Mahsulot nomi va narxi aniq ko‘rsatilganligini tekshiring.',
       });
       return;
     }
@@ -323,28 +248,76 @@ app.post('/api/telegram/parse', async (req, res) => {
 
 app.post('/api/telegram/webhook', async (req, res) => {
   try {
-    const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+    const secret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
     if (secret && req.header('x-telegram-bot-api-secret-token') !== secret) {
       res.status(403).json({ ok: false });
       return;
     }
 
-    const update = req.body as {
-      message?: { text?: string; caption?: string };
-      channel_post?: { text?: string; caption?: string };
-    };
-    const msg = update?.message || update?.channel_post;
-    const rawText = (msg?.caption || msg?.text || '').trim();
-    if (rawText.length >= 6) {
-      const items = await extractProductsWithGemini(rawText);
+    const update = req.body as TelegramUpdatePayload;
+    await processTelegramWebhookUpdate(update, (items) => {
       items.forEach((item) => {
         if (pendingWebhookProducts.length >= 100) pendingWebhookProducts.shift();
         pendingWebhookProducts.push(item);
       });
-    }
+    });
+
     res.json({ ok: true });
   } catch {
     res.status(200).json({ ok: true });
+  }
+});
+
+app.post('/api/telegram/setup-webhook', async (req, res) => {
+  try {
+    const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
+    if (!botToken) {
+      res.status(500).json({ ok: false, error: 'TELEGRAM_BOT_TOKEN sozlanmagan.' });
+      return;
+    }
+
+    const body = req.body as { webhookUrl?: unknown };
+    const candidate = typeof body?.webhookUrl === 'string' ? body.webhookUrl.trim() : '';
+    if (!/^https:\/\/.+/i.test(candidate)) {
+      res.status(400).json({
+        ok: false,
+        error: 'Webhook faqat HTTPS manzilda (masalan Vercel) ulanadi.',
+      });
+      return;
+    }
+
+    const secret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
+    const payload: Record<string, string> = { url: candidate };
+    if (secret) payload.secret_token = secret;
+
+    const tgRes = await fetch(
+      `https://api.telegram.org/bot${encodeURIComponent(botToken)}/setWebhook`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+
+    const data = (await tgRes.json().catch(() => null)) as {
+      ok?: boolean;
+      description?: string;
+    } | null;
+
+    if (!tgRes.ok || !data?.ok) {
+      res.status(502).json({
+        ok: false,
+        error: data?.description || 'Telegram setWebhook xatosi',
+      });
+      return;
+    }
+
+    res.json({ ok: true, webhookUrl: candidate });
+  } catch (err) {
+    res.status(500).json({
+      ok: false,
+      error: err instanceof Error ? err.message : 'Server xatosi',
+    });
   }
 });
 
@@ -359,7 +332,7 @@ app.post('/api/telegram/clear-pending', (_req, res) => {
 
 app.get('/api/youtube/search', async (req, res) => {
   try {
-    const q = typeof req.query.q === 'string' ? req.query.q : 'xonaki gullar parvarishi';
+    const q = typeof req.query.q === 'string' ? req.query.q : 'yangi gadjetlar tovarlar obzor';
     const videos = await searchYouTubeVideos(q);
     res.json({ ok: true, query: q, videos });
   } catch (err) {

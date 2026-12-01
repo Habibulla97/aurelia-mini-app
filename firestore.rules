@@ -108,7 +108,7 @@ service cloud.firestore {
 
     match /chinaProducts/{productId} {
       allow get: if isValidId(productId);
-      allow list: if resource.data.inStock is bool;
+      allow list: if resource.data.inStock == true || isAdmin();
       allow create: if isValidId(productId) && isAdmin()
         && isValidChinaProduct(incoming(), productId)
         && incoming().createdAt == request.time;

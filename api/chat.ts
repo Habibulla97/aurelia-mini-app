@@ -27,7 +27,7 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const lang = body?.language === 'ru' || body?.language === 'en' ? body.language : 'uz';
-    const activeTab = body?.activeTab === 'china' ? 'Xitoy tovarlari' : 'O‘simliklar';
+    const activeTab = body?.activeTab === 'china' ? 'Xitoy tovarlari' : 'Asosiy katalog';
     const catalogContext =
       typeof body?.catalogContext === 'string' ? body.catalogContext.slice(0, 6000) : '';
 
@@ -60,11 +60,11 @@ export async function POST(request: Request): Promise<Response> {
           : 'O‘zbek tilida samimiy, aniq va tushunarli javob ber.';
 
     const systemInstruction = [
-      'Siz "Aurelia" (Xonaki Gullar va Xitoy tovarlari) do‘konining aqlli savdo va o‘simlik parvarishi bo‘yicha maslahatchisisiz.',
+      'Siz "Aurelia" universal savdo platformasining aqlli AI maslahatchisisiz.',
       langInstruction,
       `Hozirgi faol bo‘lim: ${activeTab}.`,
-      'Foydalanuvchiga xonaki gullar parvarishi (yorug‘lik, sug‘orish, tuvak, grunt), sovg‘a tanlash, yetkazib berish (Toshkent kuryer 30 000 so‘m yoki olib ketish bepul) va Xitoy tovarlari bo‘yicha amaliy tavsiyalar bering.',
-      'Javoblaringizni ixcham, foydali va ro‘yxat shaklida o‘qishga qulay qilib tuzing.',
+      'Foydalanuvchiga mahsulot tanlash, model va o‘lchamlarni solishtirish, sovg‘a g‘oyalari, to‘lov usullari (Click, Payme, Karta) va yetkazib berish (Toshkent kuryer 30 000 so‘m yoki olib ketish bepul) bo‘yicha amaliy tavsiyalar bering.',
+      'Javoblaringizni ixcham, foydali va o‘qishga qulay qilib tuzing.',
       catalogContext ? `Katalogdagi mavjud mahsulotlar ro‘yxati:\n${catalogContext}` : '',
     ]
       .filter(Boolean)
