@@ -27,7 +27,8 @@ import {
   X,
   Youtube,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AdminAuthModal } from './components/AdminAuthModal';
 import { ProductImage } from './components/BotanicalArt';
 import { CartCheckoutModal } from './components/CartCheckoutModal';
 import { GamesArcadeModal } from './components/GamesArcadeModal';
@@ -72,7 +73,6 @@ import {
   ThemeMode,
 } from './types';
 import {
-  ADMIN_PIN,
   CHINA_SHEET_CSV_URL,
   computeOrderTotal,
   DELIVERY_OPTIONS,
@@ -239,16 +239,16 @@ export default function App() {
     () => loadJSON<{ address?: string }>(STORAGE_KEYS.CUSTOMER, {}).address || ''
   );
 
-  const [adminUnlocked, setAdminUnlocked] = useState(
-    () => loadStr(STORAGE_KEYS.ADMIN_UNLOCKED, '') === '1'
-  );
-  const isAdmin = adminUnlocked || isUrlAdminParam();
-
-  // Firebase Auth state
+  // Firebase Auth & Server-Verified Admin state (in-memory only, never localStorage)
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [adminAuthModalOpen, setAdminAuthModalOpen] = useState(() => isUrlAdminParam());
+  const brandTapTimesRef = useRef<number[]>([]);
+
   const isAdminGoogle =
     Boolean(user?.emailVerified) && user?.email === 'hamdamovhabibulla@gmail.com';
+  const isAdmin = Boolean(adminToken) || isAdminGoogle;
 
   // Modals & Toast
   const [detailProduct, setDetailProduct] = useState<Product | null>(null);
@@ -318,6 +318,7 @@ export default function App() {
 
   useEffect(() => {
     try {
+      localStorage.removeItem('xonaki_gullar_admin_unlocked_v1');
       window.Telegram?.WebApp?.ready?.();
       window.Telegram?.WebApp?.expand?.();
     } catch {
@@ -767,6 +768,39 @@ export default function App() {
     haptic('light');
   };
 
+  const getAdminAuthToken = useCallback(async (): Promise<string | null> => {
+    if (adminToken) return adminToken;
+    if (user && isAdminGoogle) {
+      try {
+        return await user.getIdToken();
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }, [adminToken, user, isAdminGoogle]);
+
+  const handleLogoutAdmin = useCallback(async () => {
+    setAdminToken(null);
+    setTgImportOpen(false);
+    setSheetModalOpen(false);
+    if (isAdminGoogle) {
+      setSheetsAccessToken(null);
+      await signOut(auth).catch(() => {});
+    }
+    showToast('Admin rejimi yopildi');
+  }, [isAdminGoogle, showToast]);
+
+  const handleBrandTap = () => {
+    const now = Date.now();
+    const recent = [...brandTapTimesRef.current.filter((ts) => now - ts < 3000), now];
+    brandTapTimesRef.current = recent;
+    if (recent.length >= 5) {
+      brandTapTimesRef.current = [];
+      setAdminAuthModalOpen(true);
+    }
+  };
+
   const handleDeleteChinaProduct = async (productId: string) => {
     if (!isAdminGoogle) return;
     const docPath = `chinaProducts/${productId}`;
@@ -794,7 +828,10 @@ export default function App() {
       <header className="app-header sticky top-0 z-30 backdrop-blur-md border-b">
         <div className="max-w-6xl mx-auto px-3.5 sm:px-6 pt-3 pb-3">
           <div className="flex items-center justify-between gap-3 mb-2.5">
-            <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              onClick={handleBrandTap}
+              className="flex items-center gap-2.5 min-w-0 cursor-pointer select-none"
+            >
               <div className="w-10 h-10 rounded-full overflow-hidden shadow-sm shrink-0 bg-black border border-white/25 flex items-center justify-center">
                 <img
                   src="/assets/aistudio/image_15f46d07.png"
@@ -1018,10 +1055,15 @@ export default function App() {
                 </p>
                 <p className="text-xs leading-snug text-sub">
                   {activeTab === 'china'
-                    ? tText(
-                        'Telegram orqali AI tahlil, Google Sheets sinxronizatsiyasi va tezkor buyurtma.',
-                        lang
-                      )
+                    ? isAdmin
+                      ? tText(
+                          'Telegram orqali AI tahlil, Google Sheets sinxronizatsiyasi va tezkor buyurtma.',
+                          lang
+                        )
+                      : tText(
+                          'Xitoydan saralangan mahsulotlar, qulay narx va Toshkent bo‘ylab tezkor buyurtma.',
+                          lang
+                        )
                     : tText(
                         'Saralangan mahsulotlar, minimalistik dizayn va Toshkent bo‘ylab qulay yetkazib berish.',
                         lang
@@ -1029,14 +1071,16 @@ export default function App() {
                 </p>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setTgImportOpen(true)}
-                  className="glow-btn px-3 py-2 rounded-xl accent-fill text-xs font-bold flex items-center gap-1.5 shrink-0 whitespace-nowrap"
-                >
-                  <Bot className="w-4 h-4" />
-                  <span>TG Import</span>
-                </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => setTgImportOpen(true)}
+                    className="glow-btn px-3 py-2 rounded-xl accent-fill text-xs font-bold flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+                  >
+                    <Bot className="w-4 h-4" />
+                    <span>TG Import</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => switchTab('media')}
@@ -1342,19 +1386,11 @@ export default function App() {
         lang={lang}
         isAdmin={isAdmin}
         showAdminPinBox={isUrlAdminParam()}
-        onToggleAdmin={(pin) => {
-          if (adminUnlocked) {
-            setAdminUnlocked(false);
-            localStorage.removeItem(STORAGE_KEYS.ADMIN_UNLOCKED);
-            showToast('Admin rejimi yopildi');
-          } else if (pin === ADMIN_PIN) {
-            setAdminUnlocked(true);
-            localStorage.setItem(STORAGE_KEYS.ADMIN_UNLOCKED, '1');
-            showToast('Admin rejimi faollashtirildi');
-          } else {
-            showToast('Noto‘g‘ri PIN kod');
-          }
+        onOpenAdminLogin={() => {
+          setOrdersOpen(false);
+          setAdminAuthModalOpen(true);
         }}
+        onLogoutAdmin={handleLogoutAdmin}
         onChangeStatus={(id, nextStatus: OrderStatus) => {
           setOrders((prev) =>
             prev.map((o) =>
@@ -1453,27 +1489,29 @@ export default function App() {
         }}
       />
 
-      <SheetSyncModal
-        open={sheetModalOpen}
-        onClose={() => setSheetModalOpen(false)}
-        plantsUrl={plantsCsvUrl}
-        chinaUrl={chinaCsvUrl}
-        onSaveAndSync={async (pUrl, cUrl) => {
-          setPlantsCsvUrl(pUrl);
-          setChinaCsvUrl(cUrl);
-          localStorage.setItem(STORAGE_KEYS.SHEET_URL, pUrl);
-          localStorage.setItem(STORAGE_KEYS.CHINA_SHEET_URL, cUrl);
-          await Promise.all([syncSheet('plants', pUrl), syncSheet('china', cUrl)]);
-          showToast('Jadval yangilandi');
-        }}
-        onResetDefaults={() => {
-          setPlantsCsvUrl(SHEET_CSV_URL);
-          setChinaCsvUrl(CHINA_SHEET_CSV_URL);
-          localStorage.removeItem(STORAGE_KEYS.SHEET_URL);
-          localStorage.removeItem(STORAGE_KEYS.CHINA_SHEET_URL);
-          showToast('Standart havolalar tiklandi');
-        }}
-      />
+      {isAdmin && (
+        <SheetSyncModal
+          open={sheetModalOpen}
+          onClose={() => setSheetModalOpen(false)}
+          plantsUrl={plantsCsvUrl}
+          chinaUrl={chinaCsvUrl}
+          onSaveAndSync={async (pUrl, cUrl) => {
+            setPlantsCsvUrl(pUrl);
+            setChinaCsvUrl(cUrl);
+            localStorage.setItem(STORAGE_KEYS.SHEET_URL, pUrl);
+            localStorage.setItem(STORAGE_KEYS.CHINA_SHEET_URL, cUrl);
+            await Promise.all([syncSheet('plants', pUrl), syncSheet('china', cUrl)]);
+            showToast('Jadval yangilandi');
+          }}
+          onResetDefaults={() => {
+            setPlantsCsvUrl(SHEET_CSV_URL);
+            setChinaCsvUrl(CHINA_SHEET_CSV_URL);
+            localStorage.removeItem(STORAGE_KEYS.SHEET_URL);
+            localStorage.removeItem(STORAGE_KEYS.CHINA_SHEET_URL);
+            showToast('Standart havolalar tiklandi');
+          }}
+        />
+      )}
 
       <ThemeCustomizerModal
         open={themeModalOpen}
@@ -1487,18 +1525,35 @@ export default function App() {
         onToggleParticles={handleToggleParticles}
       />
 
-      <TelegramImportModal
-        open={tgImportOpen}
-        onClose={() => setTgImportOpen(false)}
-        user={user}
-        onSignInGoogle={handleSignInWithGoogle}
-        onRefreshCatalog={async () => {
-          await Promise.all([
-            syncSheet('plants', plantsCsvUrl),
-            syncSheet('china', chinaCsvUrl),
-          ]);
+      {isAdmin && (
+        <TelegramImportModal
+          open={tgImportOpen}
+          onClose={() => setTgImportOpen(false)}
+          user={user}
+          getAuthToken={getAdminAuthToken}
+          onSignInGoogle={handleSignInWithGoogle}
+          onRefreshCatalog={async () => {
+            await Promise.all([
+              syncSheet('plants', plantsCsvUrl),
+              syncSheet('china', chinaCsvUrl),
+            ]);
+          }}
+          onToast={showToast}
+        />
+      )}
+
+      <AdminAuthModal
+        open={adminAuthModalOpen}
+        onClose={() => setAdminAuthModalOpen(false)}
+        isAdmin={isAdmin}
+        isAdminGoogle={isAdminGoogle}
+        hasGoogleUser={Boolean(user)}
+        onAuthenticated={(token) => {
+          setAdminToken(token);
+          showToast('Admin rejimi faollashtirildi');
         }}
-        onToast={showToast}
+        onSignInGoogle={handleSignInWithGoogle}
+        onLogoutAdmin={handleLogoutAdmin}
       />
 
       <GamesArcadeModal open={gameOpen} onClose={() => setGameOpen(false)} />

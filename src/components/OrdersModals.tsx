@@ -10,7 +10,6 @@ import {
   ThemeMode,
 } from '../types';
 import {
-  ADMIN_PIN,
   computeOrderTotal,
   DELIVERY_OPTIONS,
   ORDER_STATUSES,
@@ -222,7 +221,8 @@ interface OrdersHistoryModalProps {
   lang: LangCode;
   isAdmin: boolean;
   showAdminPinBox: boolean;
-  onToggleAdmin: (pin: string) => void;
+  onOpenAdminLogin: () => void;
+  onLogoutAdmin: () => void;
   onChangeStatus: (orderId: string, status: OrderStatus) => void;
   onOpenReceipt: (orderId: string) => void;
   onEditOrder: (orderId: string) => void;
@@ -238,7 +238,8 @@ export function OrdersHistoryModal({
   lang,
   isAdmin,
   showAdminPinBox,
-  onToggleAdmin,
+  onOpenAdminLogin,
+  onLogoutAdmin,
   onChangeStatus,
   onOpenReceipt,
   onEditOrder,
@@ -246,7 +247,6 @@ export function OrdersHistoryModal({
   onDeleteOrder,
 }: OrdersHistoryModalProps) {
   const [filter, setFilter] = useState<'all' | 'active' | 'cancelled'>('all');
-  const [pin, setPin] = useState('');
 
   if (!open) return null;
 
@@ -284,7 +284,7 @@ export function OrdersHistoryModal({
           </button>
         </div>
 
-        {showAdminPinBox && (
+        {(showAdminPinBox || isAdmin) && (
           <div className="mt-3 p-2.5 rounded-2xl surface-card-alt border flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold text-main">
               Boshqaruv: {isAdmin ? 'Admin' : 'Mijoz'}
@@ -292,28 +292,19 @@ export function OrdersHistoryModal({
             {isAdmin ? (
               <button
                 type="button"
-                onClick={() => onToggleAdmin(ADMIN_PIN)}
+                onClick={onLogoutAdmin}
                 className="px-2.5 py-1 rounded-xl surface-muted border text-[11px] font-bold text-sub"
               >
                 Admin rejimidan chiqish
               </button>
             ) : (
-              <div className="flex items-center gap-1.5">
-                <input
-                  type="password"
-                  value={pin}
-                  onChange={(e) => setPin(e.target.value)}
-                  placeholder="Admin PIN"
-                  className="app-input w-28 px-2.5 py-1 rounded-xl border text-xs"
-                />
-                <button
-                  type="button"
-                  onClick={() => onToggleAdmin(pin)}
-                  className="px-2.5 py-1 rounded-xl accent-fill text-white text-[11px] font-bold"
-                >
-                  Admin kirish
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={onOpenAdminLogin}
+                className="px-2.5 py-1 rounded-xl accent-fill text-white text-[11px] font-bold"
+              >
+                Admin parol bilan kirish
+              </button>
             )}
           </div>
         )}

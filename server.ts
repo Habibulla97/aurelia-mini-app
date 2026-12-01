@@ -4,6 +4,13 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
+  claimInitialAdminPasscode,
+  getAdminAuthStatus,
+  issueAdminSessionToken,
+  verifyAdminAuthorizationHeader,
+  verifyAdminPasscode,
+} from './lib/adminAuth';
+import {
   extractProductsWithGemini,
   fetchTelegramContentFromInput,
   getGeminiClient,
@@ -109,8 +116,54 @@ app.post('/api/chat', async (req, res) => {
   }
 });
 
+app.get('/api/admin/auth', async (req, res) => {
+  const status = getAdminAuthStatus();
+  const authenticated = await verifyAdminAuthorizationHeader(req.header('authorization'));
+  res.json({
+    ok: true,
+    configured: status.configured,
+    needsSetup: status.needsSetup,
+    authenticated,
+  });
+});
+
+app.post('/api/admin/auth', (req, res) => {
+  const body = (req.body || {}) as { action?: unknown; passcode?: unknown };
+  const action = body.action === 'claim' ? 'claim' : 'login';
+  const passcode = typeof body.passcode === 'string' ? body.passcode : '';
+
+  if (action === 'claim') {
+    const result = claimInitialAdminPasscode(passcode);
+    if (!result.ok || !result.token) {
+      res.status(400).json({ ok: false, error: result.error || 'Parol o‘rnatilmadi.' });
+      return;
+    }
+    res.json({ ok: true, token: result.token });
+    return;
+  }
+
+  const status = getAdminAuthStatus();
+  if (status.needsSetup) {
+    res.status(403).json({ ok: false, needsSetup: true, error: 'Avval admin parolini o‘rnating.' });
+    return;
+  }
+
+  if (!verifyAdminPasscode(passcode)) {
+    res.status(401).json({ ok: false, error: 'Admin paroli noto‘g‘ri.' });
+    return;
+  }
+
+  res.json({ ok: true, token: issueAdminSessionToken() });
+});
+
 app.post('/api/telegram/parse', async (req, res) => {
   try {
+    const isAdmin = await verifyAdminAuthorizationHeader(req.header('authorization'));
+    if (!isAdmin) {
+      res.status(401).json({ ok: false, error: 'Admin ruxsati talab qilinadi.' });
+      return;
+    }
+
     const body = req.body as {
       mode?: unknown;
       content?: unknown;
@@ -270,6 +323,12 @@ app.post('/api/telegram/webhook', async (req, res) => {
 
 app.post('/api/telegram/setup-webhook', async (req, res) => {
   try {
+    const isAdmin = await verifyAdminAuthorizationHeader(req.header('authorization'));
+    if (!isAdmin) {
+      res.status(401).json({ ok: false, error: 'Admin ruxsati talab qilinadi.' });
+      return;
+    }
+
     const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
     if (!botToken) {
       res.status(500).json({ ok: false, error: 'TELEGRAM_BOT_TOKEN sozlanmagan.' });
@@ -321,11 +380,21 @@ app.post('/api/telegram/setup-webhook', async (req, res) => {
   }
 });
 
-app.get('/api/telegram/pending', (_req, res) => {
+app.get('/api/telegram/pending', async (req, res) => {
+  const isAdmin = await verifyAdminAuthorizationHeader(req.header('authorization'));
+  if (!isAdmin) {
+    res.status(401).json({ ok: false, error: 'Admin ruxsati talab qilinadi.' });
+    return;
+  }
   res.json({ ok: true, products: pendingWebhookProducts });
 });
 
-app.post('/api/telegram/clear-pending', (_req, res) => {
+app.post('/api/telegram/clear-pending', async (req, res) => {
+  const isAdmin = await verifyAdminAuthorizationHeader(req.header('authorization'));
+  if (!isAdmin) {
+    res.status(401).json({ ok: false, error: 'Admin ruxsati talab qilinadi.' });
+    return;
+  }
   pendingWebhookProducts.length = 0;
   res.json({ ok: true });
 });
@@ -344,7 +413,13 @@ app.get('/api/youtube/search', async (req, res) => {
   }
 });
 
-app.get('/api/telegram/check', async (_req, res) => {
+app.get('/api/telegram/check', async (req, res) => {
+  const isAdmin = await verifyAdminAuthorizationHeader(req.header('authorization'));
+  if (!isAdmin) {
+    res.status(401).json({ ok: false, error: 'Admin ruxsati talab qilinadi.' });
+    return;
+  }
+
   const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim() || '';
   const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID?.trim() || '';
   if (!botToken || !chatId) {

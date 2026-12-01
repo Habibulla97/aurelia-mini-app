@@ -43,6 +43,7 @@ interface TelegramImportModalProps {
   open: boolean;
   onClose: () => void;
   user: User | null;
+  getAuthToken: () => Promise<string | null>;
   onSignInGoogle: () => Promise<boolean | void>;
   onRefreshCatalog: () => Promise<void>;
   onToast: (msg: string) => void;
@@ -78,6 +79,7 @@ export function TelegramImportModal({
   open,
   onClose,
   user,
+  getAuthToken,
   onSignInGoogle,
   onRefreshCatalog,
   onToast,
@@ -154,6 +156,14 @@ export function TelegramImportModal({
 
   if (!open) return null;
 
+  const getAdminHeaders = async (includeJson = true): Promise<Record<string, string>> => {
+    const token = await getAuthToken();
+    const headers: Record<string, string> = {};
+    if (includeJson) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return headers;
+  };
+
   const runParse = async (
     parseMode: 'text' | 'json' | 'channel' | 'image',
     content: string,
@@ -166,7 +176,7 @@ export function TelegramImportModal({
     try {
       const res = await fetch('/api/telegram/parse', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await getAdminHeaders(true),
         body: JSON.stringify({
           mode: parseMode,
           content,
@@ -233,8 +243,13 @@ export function TelegramImportModal({
     setErrorMsg('');
     setParsing(true);
     try {
-      const res = await fetch('/api/telegram/pending');
-      const data = (await res.json()) as { products?: ParsedItem[] };
+      const res = await fetch('/api/telegram/pending', {
+        headers: await getAdminHeaders(false),
+      });
+      const data = (await res.json()) as { products?: ParsedItem[]; error?: string };
+      if (!res.ok) {
+        throw new Error(data?.error || 'Admin ruxsati talab qilinadi');
+      }
       const list = Array.isArray(data.products) ? data.products : [];
       if (list.length === 0) {
         setErrorMsg('Bot webhook orqali hozircha yangi mahsulot kelmagan.');
@@ -242,8 +257,8 @@ export function TelegramImportModal({
         setPreviewItems(list);
         onToast(`${list.length} ta yangi bot xabari yuklandi`);
       }
-    } catch {
-      setErrorMsg('Serverdan tekshirib bo‘lmadi');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Serverdan tekshirib bo‘lmadi');
     } finally {
       setParsing(false);
     }
@@ -255,7 +270,7 @@ export function TelegramImportModal({
     try {
       const res = await fetch('/api/telegram/setup-webhook', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await getAdminHeaders(true),
         body: JSON.stringify({ webhookUrl }),
       });
       const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
@@ -361,7 +376,10 @@ export function TelegramImportModal({
         throw new Error(`Google Sheets yozishda xato (${appendRes.status}): ${errBody.slice(0, 120)}`);
       }
 
-      await fetch('/api/telegram/clear-pending', { method: 'POST' }).catch(() => {});
+      await fetch('/api/telegram/clear-pending', {
+        method: 'POST',
+        headers: await getAdminHeaders(false),
+      }).catch(() => {});
       await onRefreshCatalog();
       onToast(`${previewItems.length} ta mahsulot "${selectedSheetTitle}" jadvaliga yozildi!`);
       setConfirmSheetsWrite(false);
@@ -427,7 +445,10 @@ export function TelegramImportModal({
         }
       }
 
-      await fetch('/api/telegram/clear-pending', { method: 'POST' }).catch(() => {});
+      await fetch('/api/telegram/clear-pending', {
+        method: 'POST',
+        headers: await getAdminHeaders(false),
+      }).catch(() => {});
       onToast(`${previewItems.length} ta tovar katalogga saqlandi`);
       setPreviewItems([]);
       setTextInput('');

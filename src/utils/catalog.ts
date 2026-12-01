@@ -11,8 +11,6 @@ export const TAB_GIDS: Record<CatalogTab, string> = {
   china: '1474691640',
 };
 
-export const ADMIN_PIN = '7777';
-
 export const STORAGE_KEYS = {
   CART: 'xonaki_gullar_cart_v2',
   ADDONS: 'xonaki_gullar_addons_v2',
@@ -22,7 +20,6 @@ export const STORAGE_KEYS = {
   CHINA_SHEET_URL: 'xonaki_gullar_china_sheet_csv_url_v1',
   CACHED_SHEET_PRODUCTS: 'xonaki_gullar_sheet_cache_v1',
   CACHED_CHINA_PRODUCTS: 'xonaki_gullar_china_sheet_cache_v1',
-  ADMIN_UNLOCKED: 'xonaki_gullar_admin_unlocked_v1',
   ACTIVE_TAB: 'xonaki_gullar_active_tab_v1',
   THEME_MODE: 'aurelia_theme_v4',
   ACCENT_COLOR: 'aurelia_accent_v4',

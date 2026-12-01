@@ -1,5 +1,15 @@
+import { verifyAdminAuthorizationHeader } from '../../lib/adminAuth';
+
 export async function POST(request: Request): Promise<Response> {
   try {
+    const isAdmin = await verifyAdminAuthorizationHeader(request.headers.get('authorization'));
+    if (!isAdmin) {
+      return Response.json(
+        { ok: false, error: 'Admin ruxsati talab qilinadi.' },
+        { status: 401 }
+      );
+    }
+
     const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
     if (!botToken) {
       return Response.json(

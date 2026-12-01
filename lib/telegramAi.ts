@@ -392,6 +392,7 @@ async function sendTelegramReply(
 
 export interface TelegramUpdatePayload {
   message?: {
+    from?: { id?: number | string; username?: string };
     chat?: { id?: number | string; type?: string };
     text?: string;
     caption?: string;
@@ -407,6 +408,26 @@ export interface TelegramUpdatePayload {
   };
 }
 
+function isAuthorizedBotSender(
+  fromId: string,
+  chatId: string
+): { allowed: boolean; allowlistConfigured: boolean } {
+  const rawUserIds = (process.env.TELEGRAM_ADMIN_USER_IDS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const adminChatId = (process.env.TELEGRAM_ADMIN_CHAT_ID || '').trim();
+
+  if (rawUserIds.length > 0) {
+    const allowed =
+      (fromId && rawUserIds.includes(fromId)) ||
+      (adminChatId !== '' && chatId === adminChatId);
+    return { allowed, allowlistConfigured: true };
+  }
+
+  return { allowed: true, allowlistConfigured: false };
+}
+
 export async function processTelegramWebhookUpdate(
   update: TelegramUpdatePayload,
   onProductsExtracted?: (items: ParsedCatalogProduct[]) => void
@@ -416,9 +437,37 @@ export async function processTelegramWebhookUpdate(
 
   const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim() || '';
   const chatId = msg.chat?.id;
+  const chatIdStr = chatId !== undefined ? String(chatId) : '';
+  const fromIdStr =
+    update?.message?.from?.id !== undefined ? String(update.message.from.id) : '';
   const isPrivateOrBotDirect = msg.chat?.type === 'private';
 
+  const authCheck = isAuthorizedBotSender(fromIdStr, chatIdStr);
+  if (!authCheck.allowed) {
+    if (botToken && chatId && isPrivateOrBotDirect) {
+      await sendTelegramReply(
+        botToken,
+        chatId,
+        'Bu bo‘lim faqat do‘kon admini uchun. Buyurtma berish uchun Mini App katalogidan foydalaning.'
+      );
+    }
+    return [];
+  }
+
   let rawText = (msg.caption || msg.text || '').trim();
+  if (botToken && chatId && isPrivateOrBotDirect && (rawText === '/id' || rawText === '/start')) {
+    const idLine = fromIdStr ? `\n\nSizning Telegram ID: ${fromIdStr}` : '';
+    const lockHint = !authCheck.allowlistConfigured
+      ? '\n(Boshqa foydalanuvchilarni cheklash uchun ushbu ID raqamini TELEGRAM_ADMIN_USER_IDS sozlamasiga qo‘shing.)'
+      : '';
+    await sendTelegramReply(
+      botToken,
+      chatId,
+      `Aurelia AI Admin Bot tayyor!\n\nMenga kanal post havolasi (t.me/...), mahsulot matni yoki skrinshot rasm yuboring.${idLine}${lockHint}`
+    );
+    return [];
+  }
+
   const images: InlineImageInput[] = [];
 
   // Check for uploaded screenshot / photo
@@ -452,13 +501,6 @@ export async function processTelegramWebhookUpdate(
   }
 
   if (rawText.length < 4 && images.length === 0) {
-    if (botToken && chatId && isPrivateOrBotDirect && rawText === '/start') {
-      await sendTelegramReply(
-        botToken,
-        chatId,
-        'Aurelia AI Bot tayyor!\n\nMenga kanal post havolasi (t.me/...), mahsulot matni yoki skrinshot rasm yuboring — AI narx va ma’lumotlarni ajratib Google Sheets va Mini App katalogiga joylaydi.'
-      );
-    }
     return [];
   }
 
